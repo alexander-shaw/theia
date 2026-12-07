@@ -15,15 +15,36 @@ struct PresenterView: View {
                 SimulatedBadge()
             }
 
-            FloorPlanView(building: model.building, person: nil, estimated: nil, route: [], activeBeaconIDs: [])
+            PresenterFloorPlan(building: model.building, simulator: model.simulator)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             FloorPlanLegend()
 
+            ScrollView {
+                SimulatorControlsView(building: model.building, simulator: model.simulator)
+            }
+            .frame(maxHeight: 190)
+
             EventLogView(entries: log.entries)
-                .frame(height: 220)
+                .frame(height: 140)
         }
         .padding(16)
         .background(Color(white: 0.96))
+    }
+}
+
+/// Floor plan wired to the simulator. A separate view so it observes the simulator directly.
+struct PresenterFloorPlan: View {
+    let building: Building
+    @ObservedObject var simulator: WalkSimulator
+
+    var body: some View {
+        FloorPlanView(
+            building: building,
+            person: simulator.position,
+            estimated: nil,
+            route: simulator.autoPath,
+            activeBeaconIDs: []
+        )
     }
 }
 

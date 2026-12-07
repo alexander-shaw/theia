@@ -8,6 +8,8 @@ struct RootView: View {
     /// Width of the phone-sized Theia pane in the side-by-side layout.
     static let phoneWidth: CGFloat = 390
 
+    @EnvironmentObject private var model: DemoModel
+
     var body: some View {
         GeometryReader { geo in
             if geo.size.width >= Self.sideBySideMinWidth {
@@ -28,6 +30,10 @@ struct RootView: View {
                 }
             }
         }
+        .background(
+            KeyCaptureView { direction in model.simulator.move(direction) }
+                .frame(width: 1, height: 1)
+        )
     }
 }
 

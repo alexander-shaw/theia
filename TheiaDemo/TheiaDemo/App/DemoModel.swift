@@ -5,10 +5,12 @@ import Foundation
 final class DemoModel: ObservableObject {
     let building: Building
     let log: EventLog
+    let simulator: WalkSimulator
 
     init(building: Building, log: EventLog = EventLog()) {
         self.building = building
         self.log = log
+        self.simulator = WalkSimulator(building: building, log: log)
     }
 
     static func live() -> DemoModel {
