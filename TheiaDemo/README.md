@@ -49,7 +49,7 @@ TheiaDemo/
 | 5 | Beacons, location estimate, event log wiring | Done |
 | 6 | Routing and instructions | Done |
 | 7 | Spoken navigation and arrival | Done |
-| 8 | Home and Destination screens | Planned |
+| 8 | Home and Destination screens | Done |
 | 9 | Voice destination and recovery | Planned |
 | 10 | Obstacle guidance | Planned |
 | 11 | Signal loss and recovery | Planned |

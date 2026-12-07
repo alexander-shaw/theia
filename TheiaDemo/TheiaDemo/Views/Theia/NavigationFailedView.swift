@@ -17,7 +17,10 @@ struct NavigationFailedView: View {
             headline: message,
             detail: "Choose another destination.",
             actions: [
-                TheiaAction(title: "Choose a room") { model.finishNavigation() },
+                TheiaAction(title: "Choose a room") {
+                    model.finishNavigation()
+                    model.page = .destinations
+                },
                 TheiaAction(title: "Go home") { model.finishNavigation() },
             ],
             audio: .speaking(hint: "Say a button name."),

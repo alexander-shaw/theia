@@ -28,6 +28,7 @@ enum AudioStatus: Equatable {
 
 struct TheiaAction: Identifiable {
     let title: String
+    var isEnabled: Bool = true
     var id: String { title }
     let perform: () -> Void
 }
@@ -40,6 +41,8 @@ struct TheiaScreen: View {
     let cardLabel: String
     let headline: String
     let detail: String
+    /// Optional extra content shown inside the main card (for example a list of rooms).
+    var cardContent: AnyView? = nil
     let actions: [TheiaAction]
     let audio: AudioStatus
     let onRepeat: () -> Void
@@ -58,15 +61,20 @@ struct TheiaScreen: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text(cardLabel).font(.headline)
-                    Text(headline).font(.largeTitle.weight(.bold))
+                    if !headline.isEmpty {
+                        Text(headline).font(.largeTitle.weight(.bold))
+                    }
                     if !detail.isEmpty {
                         Text(detail).font(.body)
+                    }
+                    if let cardContent {
+                        cardContent
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
                 .overlay(RoundedRectangle(cornerRadius: TheiaTheme.corner).stroke(TheiaTheme.border, lineWidth: 2))
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: cardContent == nil ? .combine : .contain)
 
                 if !actions.isEmpty {
                     Text("Actions")
@@ -75,6 +83,8 @@ struct TheiaScreen: View {
                     ForEach(actions) { action in
                         Button(action.title, action: action.perform)
                             .buttonStyle(TheiaButtonStyle())
+                            .disabled(!action.isEnabled)
+                            .opacity(action.isEnabled ? 1 : 0.45)
                     }
                 }
 

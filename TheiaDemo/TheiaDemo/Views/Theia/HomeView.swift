@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// Home screen (WRS 4.1.1). Actions are wired to the event log for now;
-/// destination selection, voice input and emergency help arrive in later checkpoints.
+/// Home screen (WRS 4.1.1). Voice input arrives in a later checkpoint; emergency help likewise.
 struct HomeView: View {
-    @EnvironmentObject private var log: EventLog
+    @EnvironmentObject private var model: DemoModel
 
     var body: some View {
         TheiaScreen(
@@ -13,12 +12,18 @@ struct HomeView: View {
             headline: "Where do you want to go?",
             detail: "Speak a room name, or browse the room list.",
             actions: [
-                TheiaAction(title: "Speak destination") { log.record(.user, "Speak destination pressed") },
-                TheiaAction(title: "Browse rooms") { log.record(.user, "Browse rooms pressed") },
+                TheiaAction(title: "Speak destination") {
+                    model.log.record(.user, "Speak destination pressed")
+                    model.page = .home
+                },
+                TheiaAction(title: "Browse rooms") {
+                    model.log.record(.user, "Browse rooms pressed")
+                    model.page = .destinations
+                },
             ],
             audio: .listening(hint: "Say a button name."),
-            onRepeat: { log.record(.user, "Repeat pressed") },
-            onEmergency: { log.record(.user, "Emergency help pressed") }
+            onRepeat: { model.repeatInstruction() },
+            onEmergency: { model.log.record(.user, "Emergency help pressed") }
         )
     }
 }

@@ -1,5 +1,12 @@
 import Foundation
 
+/// Which Theia screen is shown while no navigation is active.
+enum TheiaPage: Equatable {
+    case home
+    case destinations
+    case confirm(String)
+}
+
 /// Shared state for the whole demo: the building data, the presenter event log, the walking simulator,
 /// the simulated beacons and Theia's location estimate.
 ///
@@ -18,6 +25,7 @@ final class DemoModel: ObservableObject {
     @Published private(set) var theiaEstimate: LocationEstimate?
     @Published private(set) var theiaStatus: LocationEstimator.Status = .unknown
     @Published private(set) var activeBeaconIDs: Set<String> = []
+    @Published var page: TheiaPage = .home
     @Published private(set) var navState: NavigationSession.State = .idle
     @Published private(set) var lastSpoken: String = ""
     @Published private(set) var navInstruction: String?
@@ -89,6 +97,7 @@ final class DemoModel: ObservableObject {
     /// Returns to the idle state silently (after arrival or a failed route).
     func finishNavigation() {
         navigation.reset()
+        page = .home
         refreshNavigation()
     }
 

@@ -12,7 +12,10 @@ struct ArrivalView: View {
             headline: model.navDestinationName,
             detail: "You have reached your room.",
             actions: [
-                TheiaAction(title: "Choose a room") { model.finishNavigation() },
+                TheiaAction(title: "Choose a room") {
+                    model.finishNavigation()
+                    model.page = .destinations
+                },
                 TheiaAction(title: "Go home") { model.finishNavigation() },
             ],
             audio: .speaking(hint: "Say a button name."),
