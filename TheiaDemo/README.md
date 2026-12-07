@@ -27,6 +27,64 @@ Theia is an iPhone app. On the iPhone Simulator the two views are tabs (**Theia*
 
 Run the tests with **Cmd+U**. Every pull request that touches this folder is also built and tested on a GitHub macOS runner (`.github/workflows/theia-demo.yml`).
 
+## Demo script (one walkthrough per TO-BE scenario)
+
+Before each scenario, open the **Presenter** tab, pick a **Start at** location and press **Reset**. Then use the **Theia** tab as the user would. Walk with the arrow keys, or press **Follow Theia's route** in the presenter to let the simulated person walk Theia's route.
+
+### Scenario 1: classroom directions (Stevie)
+1. Start at **Restroom**, then Reset.
+2. Theia tab: **Browse rooms**, select **Room 303**, then **Start navigation**.
+3. Theia says "Walk 10 steps. Then turn left." Walk north with the Up arrow.
+4. Directions update at each beacon. When Theia's estimate reaches Room 303 it says "You have arrived at Room 303."
+5. Press **Repeat** at any time to hear the current instruction again. **Stop navigation** cancels.
+
+### Scenario 2: fall alert (Mary)
+1. During any navigation, press **F** (or **Simulate fall** in the presenter).
+2. Theia shows "Fall detected" and counts down from 30 seconds. It speaks a warning at 10 seconds.
+3. **I'm okay** cancels and returns to navigation. **Call for help now**, or letting the countdown run out, opens the mock phone handoff. No call is placed.
+4. **Emergency help** at the bottom of every screen opens the Emergency help screen; **Call for help** there opens the same mock handoff.
+
+### Scenario 3: known obstacle (Bob)
+1. Start at **Main Entrance**, then Reset.
+2. Navigate to **Meeting Room 310**.
+3. Walk to the hallway junction, then east. At the pillar Theia says "Pillar ahead. Take 2 steps to the left. Then turn right." and shows **Obstacle ahead**.
+4. Follow the bypass around the pillar to arrive.
+
+### Scenario 4: voice destination (Laura)
+1. Home: **Speak destination**. Say "Room 303". If the Simulator has no microphone, type it, or tap a **Say ...** button (simulated voice).
+2. Theia asks "You said Room 303. Is this the room you want?" Choose **Start navigation**, or **Try again**.
+3. Say or tap "pizza" to show recovery: "I didn't catch that", with **Try again** or **Browse rooms**.
+
+### Signal loss and recovery (FR-05, FR-15)
+- During navigation, turn off **Beacon signal**. Theia says "Location lost. Please stop walking." and offers **Find location** or **Stop navigation**. Turn the signal back on and Theia says "Location found. Resuming navigation."
+- **Inject unknown beacon** shows that an unrecognized beacon is ignored and the location is kept.
+
+## Requirements coverage
+
+| Requirement | Where in the demo | Automated check |
+|---|---|---|
+| FR-01 destination list | Browse rooms | DemoModelTests |
+| FR-02 spoken destination + confirmation | Speak destination, Confirm room | DestinationMatcherTests, ScenarioTests |
+| FR-03 retry or manual pick | Try again screen | DemoModelTests, ScenarioTests |
+| FR-04 location from beacon IDs, no duplicates | Presenter "Theia thinks" line, event log | LocationEstimatorTests |
+| FR-05 unknown or unavailable signal | Inject unknown beacon, Beacon signal off | LocationEstimatorTests, NavigationSessionTests |
+| FR-06 route exists / no route | Navigation failed screen | RoutePlannerTests, NavigationSessionTests |
+| FR-07 valid location before guidance | Finding location screen | NavigationSessionTests |
+| FR-08 spoken step-by-step directions | Navigation screen | InstructionGenerator via RoutePlannerTests, ScenarioTests |
+| FR-09 known obstacle guidance | Obstacle ahead screen | NavigationSessionTests, ScenarioTests |
+| FR-10 arrival from location match | Arrival screen | NavigationSessionTests, ScenarioTests |
+| FR-11 stop or cancel | Stop navigation | NavigationSessionTests |
+| FR-12 voice feedback, repeat | Repeat button, spoken "repeat" | NavigationSessionTests, DestinationMatcherTests |
+| FR-13 emergency action, phone handoff | Emergency help, Opening phone (mock) | DemoModelTests |
+| FR-14 fall alert, 30 s countdown | F key / Simulate fall | FallAlertTests, DemoModelTests |
+| FR-15 pause, stop walking, recovery | Location lost screen | NavigationSessionTests, DemoModelTests |
+| NFR-01 to NFR-03 accessibility, feedback | All Theia screens | ScenarioTests (feedback) |
+| NFR-04 on-device | No network code for location | Code review |
+| NFR-05 mock calls only | Opening phone (simulated) | DemoModelTests |
+| NFR-06 understandable failures | Failed, Location lost, Try again screens | NavigationSessionTests |
+| NFR-07 iPhone / iOS model | iPhone app, VoiceOver support | Build on CI |
+| NFR-08 simulated features labelled | SIMULATED badge, footer on every screen | Visual check |
+
 ## Project layout
 
 ```
@@ -57,4 +115,4 @@ TheiaDemo/
 | 11 | Signal loss and recovery | Done |
 | 12 | Emergency help and fall alert | Done |
 | 13 | Accessibility pass | Done |
-| 14 | Scenario walkthroughs and limitations | Planned |
+| 14 | Scenario walkthroughs and limitations | Done |

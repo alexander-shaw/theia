@@ -25,4 +25,11 @@ This prototype demonstrates requirements logic, not verified real-world capabili
 
 ## Known limitations
 
-To be completed as checkpoints land.
+- One floor only; multi-floor navigation is not modelled.
+- Positioning is the nearest simulated beacon. Between beacons Theia keeps its last location, so directions update only at beacons.
+- Directions assume the person faces the direction of travel; there is no compass or heading sensing.
+- Obstacle guidance covers one known pillar, approached from the west. Unknown or moving obstacles are not detected.
+- Voice commands are recognized on the Speak destination screen only; elsewhere the buttons (and VoiceOver) are used.
+- Speech recognition in the Simulator depends on the Mac microphone and Apple's speech service; typed and quick-phrase input stand in for it.
+- The fall alert is started by the presenter, and the phone handoff is a mock screen. No call or message is ever sent.
+- Tested with unit tests on a GitHub macOS runner and by code review; it has not been tested with VoiceOver users.
