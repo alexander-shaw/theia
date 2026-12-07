@@ -59,6 +59,7 @@ final class DemoModel: ObservableObject {
     @Published private(set) var navInstruction: String?
     @Published private(set) var navRouteCells: [GridPoint] = []
     @Published private(set) var navObstacle: Obstacle?
+    @Published private(set) var navProgress: NavigationSession.Progress?
     @Published private(set) var emergency: EmergencyScreen?
     @Published private(set) var fallSecondsLeft: Int = FallAlert.duration
     @Published private(set) var radioNoise: Double = 0
@@ -88,6 +89,8 @@ final class DemoModel: ObservableObject {
         self.positioner = PositionEstimator(building: building, profile: profile)
         self.monitor = SignalMonitor(metersPerCell: profile.metersPerCell)
         self.radioNoise = radioProfile?.noiseSigma ?? 0
+        navigation.usesFinePosition = radioProfile != nil
+        navigation.fineSmoothing = (radioProfile?.noiseSigma ?? 0) > 0 ? 3 : 1
         // The closure is created in this main-actor initializer, so it runs on the main actor.
         simulator.onStep = { [weak self] point in
             self?.handleStep(point)
@@ -158,6 +161,7 @@ final class DemoModel: ObservableObject {
         guard radio != nil else { return }
         radio?.profile.noiseSigma = sigma
         radioNoise = sigma
+        navigation.fineSmoothing = sigma > 0 ? 3 : 1
         log.record(.system, String(format: "Radio noise set to %.0f dB", sigma))
     }
 
@@ -207,6 +211,9 @@ final class DemoModel: ObservableObject {
             log.record(.location, "Unknown beacon \(id) ignored. Location unchanged.")
         }
         deliverScanReading(result.reading)
+        if navState.isNavigating, let fix = result.fix {
+            perform(navigation.positionUpdated(fix.cell))
+        }
     }
 
     /// What Theia acts on from a reading: the primary beacon, or none, or unavailable.
@@ -446,6 +453,8 @@ final class DemoModel: ObservableObject {
         if navRouteCells != cells { navRouteCells = cells }
         let obstacle = navigation.activeObstacle
         if navObstacle != obstacle { navObstacle = obstacle }
+        let progress = navigation.progress
+        if navProgress != progress { navProgress = progress }
     }
 
     /// The destination of the current navigation, if there is one.
