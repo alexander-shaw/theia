@@ -57,7 +57,7 @@ struct SimulatorControlsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Steps: \(simulator.stepCount)  Position: (\(simulator.position.x), \(simulator.position.y))  Facing: \(simulator.heading.rawValue)")
                         .font(.callout.monospacedDigit())
-                    Text("Arrow keys walk the person (Simulator: I/O > Keyboard > Connect Hardware Keyboard)")
+                    Text("Keys: arrows or W A S D walk, F fall, L beacon signal, R repeat")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

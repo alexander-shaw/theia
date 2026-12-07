@@ -31,6 +31,7 @@ final class DemoModel: ObservableObject {
     let speaker: Speaker
     let navigation: NavigationSession
     let matcher: DestinationMatcher
+    let keys: KeyRouter
     let fallAlert = FallAlert()
     private var fallTimer: Timer?
 
@@ -52,6 +53,7 @@ final class DemoModel: ObservableObject {
         self.speaker = speaker
         self.navigation = NavigationSession(building: building)
         self.matcher = DestinationMatcher(building: building)
+        self.keys = KeyRouter()
         self.simulator = WalkSimulator(building: building, log: log)
         self.emitter = BeaconEmitter(building: building)
         self.estimator = LocationEstimator(building: building)
@@ -67,6 +69,8 @@ final class DemoModel: ObservableObject {
         do {
             let building = try BuildingLoader.load()
             let model = DemoModel(building: building, speaker: SystemSpeaker())
+            model.keys.onKey = { [weak model] key in model?.handleKey(key) }
+            model.keys.start()
             model.log.record(
                 .system,
                 "Loaded \(building.name): \(building.destinations.count) destinations, \(building.beacons.count) beacons"
@@ -78,6 +82,22 @@ final class DemoModel: ObservableObject {
     }
 
     // MARK: Simulation controls
+
+    /// Presenter keyboard shortcuts.
+    func handleKey(_ key: DemoKey) {
+        // While the person types a room name, letters belong to the text field.
+        guard page != .listening else { return }
+        switch key {
+        case .walk(let direction):
+            simulator.move(direction)
+        case .fall:
+            simulateFall()
+        case .toggleSignal:
+            setSignal(available: !emitter.signalAvailable)
+        case .repeatInstruction:
+            repeatInstruction()
+        }
+    }
 
     func handleStep(_ point: GridPoint) {
         deliver(emitter.read(at: point))
