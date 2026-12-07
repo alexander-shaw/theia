@@ -43,7 +43,7 @@ TheiaDemo/
 |---|---|---|
 | 1 | Project skeleton, Theia and Presenter tabs, Theia screen template and Home screen, event log, CI | Done |
 | 2 | Building graph model and floor plan data | Done |
-| 3 | Presenter floor plan | Planned |
+| 3 | Presenter floor plan | Done |
 | 4 | Simulator and arrow-key walking | Planned |
 | 5 | Beacons, location estimate, event log wiring | Planned |
 | 6 | Routing and instructions | Planned |
