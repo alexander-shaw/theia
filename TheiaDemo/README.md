@@ -8,7 +8,7 @@ The app has two connected views:
 - **Theia**: the accessible phone interface from the Phase I mockups (WRS section 4).
 - **Presenter simulation**: floor plan, simulated person, beacons, route, simulation controls and an event log.
 
-Theia is an iPhone app. On the iPhone Simulator the two views are tabs (**Theia** and **Presenter**). If you run it on an iPad Simulator in landscape, both views appear side by side.
+Theia is an iPhone app. On the iPhone Simulator the two views are tabs (**Theia** and **Presenter**).
 
 ## Requirements
 
