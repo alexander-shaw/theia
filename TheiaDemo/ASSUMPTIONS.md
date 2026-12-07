@@ -4,7 +4,7 @@ This prototype demonstrates requirements logic, not verified real-world capabili
 
 ## Simulation assumptions
 
-- **Building**: one small predefined floor, modelled as a graph of locations. No multi-floor navigation (still pending in the WRS).
+- **Building**: one small predefined floor on a grid (one cell is one walking step), modelled as a graph of locations. No multi-floor navigation (still pending in the WRS).
 - **Person**: the presenter moves a simulated person with the Mac arrow keys or the simulation controls. Theia never reads that true position directly.
 - **Beacons**: simulated. Theia only receives beacon identifiers produced by the simulation and estimates its location from them.
 - **Obstacles**: only known, static obstacles recorded in the building data. No detection of unexpected or moving objects.

@@ -42,7 +42,7 @@ TheiaDemo/
 | # | Checkpoint | Status |
 |---|---|---|
 | 1 | Project skeleton, Theia and Presenter tabs, Theia screen template and Home screen, event log, CI | Done |
-| 2 | Building graph model | Planned |
+| 2 | Building graph model and floor plan data | Done |
 | 3 | Presenter floor plan | Planned |
 | 4 | Simulator and arrow-key walking | Planned |
 | 5 | Beacons, location estimate, event log wiring | Planned |
