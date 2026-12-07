@@ -33,7 +33,7 @@ struct SimulatorControlsView: View {
                 .accessibilityLabel("Walk to")
                 .onChange(of: walkToID) { _, newValue in
                     guard !newValue.isEmpty else { return }
-                    simulator.setAutoPath(simulator.demoPath(to: newValue))
+                    planRoute(to: newValue)
                 }
             }
 
@@ -62,6 +62,29 @@ struct SimulatorControlsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+        }
+    }
+
+    private func planRoute(to destinationID: String) {
+        let planner = RoutePlanner(building: building)
+        let name = building.location(destinationID)?.name ?? destinationID
+        switch planner.plan(from: simulator.position, to: destinationID) {
+        case .route(let route):
+            simulator.setAutoPath(route.cells)
+            let text = InstructionGenerator(building: building)
+                .instructions(for: route)
+                .map(\.text)
+                .joined(separator: " | ")
+            simulator.log.record(.navigation, "Route to \(name): \(text)")
+        case .alreadyThere:
+            simulator.setAutoPath([])
+            simulator.log.record(.navigation, "Already at \(name)")
+        case .noRoute(let message):
+            simulator.setAutoPath([])
+            simulator.log.record(.navigation, message)
+        case .unknownDestination(let id):
+            simulator.setAutoPath([])
+            simulator.log.record(.navigation, "Unknown destination \(id)")
         }
     }
 
