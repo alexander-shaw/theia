@@ -8,7 +8,9 @@ The app has two connected views:
 - **Theia**: the accessible phone interface from the Phase I mockups (WRS section 4).
 - **Presenter simulation**: floor plan, simulated person, beacons, route, simulation controls and an event log.
 
-Theia is an iPhone app. On the iPhone Simulator the two views are tabs (**Theia** and **Presenter**).
+Theia is an iPhone app. For the demo, run it on an **iPad simulator in landscape**: Theia appears as a phone-sized screen on the left and the presenter simulation on the right, both live at the same time. On an iPhone simulator the two views are tabs instead.
+
+The simulated floor has eleven destinations: eight rooms off a main corridor (each with a door), the elevators, the stairwell and the main entrance. Routes leave the starting room through its door, turn through the corridors, and enter the destination room through its door.
 
 ## Requirements
 
@@ -18,8 +20,8 @@ Theia is an iPhone app. On the iPhone Simulator the two views are tabs (**Theia*
 ## Run it
 
 1. Open `TheiaDemo/TheiaDemo.xcodeproj` in Xcode.
-2. Choose the **TheiaDemo** scheme and an iPhone simulator (for example "iPhone 16"), then press **Cmd+R**.
-3. Switch between the **Theia** and **Presenter** tabs at the bottom of the screen.
+2. Choose the **TheiaDemo** scheme and an iPad simulator (for example "iPad Air 11-inch" or "iPad Pro 13-inch"), then press **Cmd+R**.
+3. Rotate the simulator to landscape (**Cmd+Left Arrow**). Theia and the presenter now show side by side. (On an iPhone simulator, switch between the **Theia** and **Presenter** tabs instead.)
 4. Make sure **I/O > Keyboard > Connect Hardware Keyboard** is on in the Simulator, so the Mac's arrow keys reach the app.
 5. **Arrow keys** (or W A S D) walk the simulated person one cell at a time. **F** simulates a fall, **L** toggles the beacon signal, **R** repeats the current instruction. Click once on the phone screen so the Mac keyboard goes to the app, not to Xcode's editor. The on-screen arrow pad does the same thing.
    For the smoothest demo use a wide screen (an iPad simulator in landscape, or **My Mac (Designed for iPad)**): Theia and the presenter then appear side by side. The scheme runs without the debugger attached, which keeps the app responsive on a busy Mac.
@@ -30,13 +32,13 @@ Run the tests with **Cmd+U**. Every pull request that touches this folder is als
 
 ## Demo script (one walkthrough per TO-BE scenario)
 
-Before each scenario, open the **Presenter** tab, pick a **Start at** location and press **Reset**. Then use the **Theia** tab as the user would. Walk with the arrow keys, or press **Follow Theia's route** in the presenter to let the simulated person walk Theia's route.
+Before each scenario, in the presenter pick a **Start at** location and press **Reset**. Then use the Theia screen as the user would. Walk with the arrow keys, or press **Follow Theia's route** in the presenter to let the simulated person walk Theia's route.
 
 ### Scenario 1: classroom directions (Stevie)
-1. Start at **Restroom**, then Reset.
-2. Theia tab: **Browse rooms**, select **Room 303**, then **Start navigation**.
-3. Theia says "Walk 10 steps. Then turn left." Walk north with the Up arrow.
-4. The Theia screen shows a large arrow, "Turn left in N steps" and a progress bar, all from Theia's own position fix. Three steps before the junction Theia says "In 3 steps, turn left." At the junction it says "Turn left now." with the next direction. Keep walking north past the junction to show rerouting: after a few steps Theia says "Off route. Recalculating." and gives a new route. When Theia's estimate reaches Room 303 it says "You have arrived at Room 303."
+1. Start at **Restroom**, then Reset. The person is inside the restroom.
+2. Theia: **Browse rooms**, select **Room 303**, then **Start navigation**.
+3. Theia says "Walk 5 steps through the door. Then turn left." Walk north out of the restroom with the Up arrow, then follow the turns: west along the corridor, then south through the door of Room 303.
+4. The Theia screen shows a large arrow, "Turn left in N steps" and a progress bar, all from Theia's own position fix. Three steps before each turn Theia says "In 3 steps, turn left." At the turn it says "Turn left now." with the next direction. Keep walking straight past a turn to show rerouting: after a few steps Theia says "Off route. Recalculating." and gives a new route. When Theia's estimate reaches Room 303 it says "You have arrived at Room 303."
 5. Press **Repeat** at any time to hear the current instruction again. **Stop navigation** cancels.
 
 ### Scenario 2: fall alert (Mary)
@@ -48,7 +50,7 @@ Before each scenario, open the **Presenter** tab, pick a **Start at** location a
 ### Scenario 3: known obstacle (Bob)
 1. Start at **Main Entrance**, then Reset.
 2. Navigate to **Meeting Room 310**.
-3. Walk to the hallway junction, then east. At the pillar Theia says "Pillar ahead. Take 2 steps to the left. Then turn right." and shows **Obstacle ahead**.
+3. Walk north up the south hallway, turn right at the central junction and walk east. Just before the pillar Theia says "Pillar ahead. Take 2 steps to the left. Then turn right." and shows **Obstacle ahead**.
 4. Follow the bypass around the pillar to arrive.
 
 ### Scenario 4: voice destination (Laura)
@@ -132,3 +134,4 @@ TheiaDemo/
 | 17 | Live scanning at 5 Hz wired into the app, processing dashboard and floor plan overlay | Done |
 | 18 | Live turn-by-turn: step countdown, turn warnings, off-route detection and automatic rerouting | Done |
 | 19 | Speech: better voice and audio session, hands-free listening, voice commands during navigation | Done |
+| 20 | Realistic floor (8 rooms with doors, elevators, stairs), door-aware directions, iPad side-by-side layout, faster launch | Done |

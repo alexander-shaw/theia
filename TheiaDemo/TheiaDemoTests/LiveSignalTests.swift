@@ -6,7 +6,7 @@ import XCTest
 final class LiveSignalTests: XCTestCase {
     private func makeModel(_ profile: RadioProfile = .noiseless) throws -> DemoModel {
         DemoModel(
-            building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)),
+            building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)),
             radioProfile: profile
         )
     }
@@ -80,7 +80,7 @@ final class LiveSignalTests: XCTestCase {
     }
 
     func testSimpleModeHasNoRadio() throws {
-        let model = DemoModel(building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)))
+        let model = DemoModel(building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)))
         XCTAssertFalse(model.usesRadio)
         XCTAssertEqual(model.monitor.scanCount, 0)
     }

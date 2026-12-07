@@ -1,67 +1,784 @@
 {
   "name": "Engineering Building, 3rd floor (simulated)",
-  "width": 15,
-  "height": 28,
+  "width": 31,
+  "height": 26,
   "areas": [
-    { "id": "hall_main", "kind": "hallway", "rect": { "x": 7, "y": 2, "width": 1, "height": 25 } },
-    { "id": "hall_cross", "kind": "hallway", "rect": { "x": 1, "y": 14, "width": 13, "height": 1 } },
-    { "id": "hall_bypass", "kind": "hallway", "rect": { "x": 9, "y": 12, "width": 3, "height": 2 } },
-    { "id": "lobby", "kind": "lobby", "rect": { "x": 6, "y": 25, "width": 3, "height": 3 } },
-    { "id": "room_301", "kind": "room", "rect": { "x": 9, "y": 2, "width": 5, "height": 5 } },
-    { "id": "door_301", "kind": "door", "rect": { "x": 8, "y": 4, "width": 1, "height": 1 } },
-    { "id": "room_302", "kind": "room", "rect": { "x": 1, "y": 6, "width": 5, "height": 5 } },
-    { "id": "door_302", "kind": "door", "rect": { "x": 6, "y": 8, "width": 1, "height": 1 } },
-    { "id": "room_303", "kind": "room", "rect": { "x": 0, "y": 16, "width": 4, "height": 3 } },
-    { "id": "door_303", "kind": "door", "rect": { "x": 1, "y": 15, "width": 1, "height": 1 } },
-    { "id": "room_310", "kind": "room", "rect": { "x": 11, "y": 16, "width": 4, "height": 3 } },
-    { "id": "door_310", "kind": "door", "rect": { "x": 13, "y": 15, "width": 1, "height": 1 } },
-    { "id": "coffee", "kind": "room", "rect": { "x": 9, "y": 20, "width": 5, "height": 5 } },
-    { "id": "door_coffee", "kind": "door", "rect": { "x": 8, "y": 22, "width": 1, "height": 1 } },
-    { "id": "restroom", "kind": "room", "rect": { "x": 1, "y": 20, "width": 5, "height": 5 } },
-    { "id": "door_rest", "kind": "door", "rect": { "x": 6, "y": 24, "width": 1, "height": 1 } }
+    {
+      "id": "hall_main",
+      "kind": "hallway",
+      "rect": {
+        "x": 1,
+        "y": 12,
+        "width": 29,
+        "height": 1
+      }
+    },
+    {
+      "id": "hall_spine",
+      "kind": "hallway",
+      "rect": {
+        "x": 15,
+        "y": 13,
+        "width": 1,
+        "height": 10
+      }
+    },
+    {
+      "id": "hall_bypass",
+      "kind": "hallway",
+      "rect": {
+        "x": 22,
+        "y": 10,
+        "width": 3,
+        "height": 2
+      }
+    },
+    {
+      "id": "lobby",
+      "kind": "lobby",
+      "rect": {
+        "x": 13,
+        "y": 23,
+        "width": 5,
+        "height": 3
+      }
+    },
+    {
+      "id": "room_301",
+      "kind": "room",
+      "rect": {
+        "x": 1,
+        "y": 2,
+        "width": 6,
+        "height": 9
+      }
+    },
+    {
+      "id": "door_room_301",
+      "kind": "door",
+      "rect": {
+        "x": 4,
+        "y": 11,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "room_302",
+      "kind": "room",
+      "rect": {
+        "x": 8,
+        "y": 2,
+        "width": 6,
+        "height": 9
+      }
+    },
+    {
+      "id": "door_room_302",
+      "kind": "door",
+      "rect": {
+        "x": 10,
+        "y": 11,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "lab_305",
+      "kind": "room",
+      "rect": {
+        "x": 17,
+        "y": 2,
+        "width": 4,
+        "height": 9
+      }
+    },
+    {
+      "id": "door_lab_305",
+      "kind": "door",
+      "rect": {
+        "x": 19,
+        "y": 11,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "library_306",
+      "kind": "room",
+      "rect": {
+        "x": 26,
+        "y": 2,
+        "width": 4,
+        "height": 9
+      }
+    },
+    {
+      "id": "door_library_306",
+      "kind": "door",
+      "rect": {
+        "x": 26,
+        "y": 11,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "room_303",
+      "kind": "room",
+      "rect": {
+        "x": 1,
+        "y": 14,
+        "width": 6,
+        "height": 7
+      }
+    },
+    {
+      "id": "door_room_303",
+      "kind": "door",
+      "rect": {
+        "x": 4,
+        "y": 13,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "restroom",
+      "kind": "room",
+      "rect": {
+        "x": 8,
+        "y": 14,
+        "width": 6,
+        "height": 7
+      }
+    },
+    {
+      "id": "door_restroom",
+      "kind": "door",
+      "rect": {
+        "x": 10,
+        "y": 13,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "coffee",
+      "kind": "room",
+      "rect": {
+        "x": 17,
+        "y": 14,
+        "width": 6,
+        "height": 7
+      }
+    },
+    {
+      "id": "door_coffee",
+      "kind": "door",
+      "rect": {
+        "x": 16,
+        "y": 17,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "room_310",
+      "kind": "room",
+      "rect": {
+        "x": 24,
+        "y": 14,
+        "width": 6,
+        "height": 7
+      }
+    },
+    {
+      "id": "door_room_310",
+      "kind": "door",
+      "rect": {
+        "x": 26,
+        "y": 13,
+        "width": 1,
+        "height": 1
+      }
+    }
   ],
   "locations": [
-    { "id": "entrance", "name": "Main Entrance", "kind": "entrance", "point": { "x": 7, "y": 26 }, "isDestination": true, "aliases": ["entrance", "main entrance", "exit"] },
-    { "id": "restroom", "name": "Restroom", "kind": "amenity", "point": { "x": 7, "y": 24 }, "isDestination": true, "aliases": ["restroom", "bathroom"] },
-    { "id": "coffee", "name": "Coffee Shop", "kind": "amenity", "point": { "x": 7, "y": 22 }, "isDestination": true, "aliases": ["coffee", "coffee shop", "cafe"] },
-    { "id": "cross", "name": "Hallway Junction", "kind": "junction", "point": { "x": 7, "y": 14 }, "isDestination": false, "aliases": [] },
-    { "id": "room302", "name": "Room 302", "kind": "room", "point": { "x": 7, "y": 8 }, "isDestination": true, "aliases": ["302", "three oh two", "three zero two", "room 302"] },
-    { "id": "room301", "name": "Room 301", "kind": "room", "point": { "x": 7, "y": 4 }, "isDestination": true, "aliases": ["301", "three oh one", "three zero one", "room 301"] },
-    { "id": "room303", "name": "Room 303", "kind": "room", "point": { "x": 1, "y": 14 }, "isDestination": true, "aliases": ["303", "three oh three", "three zero three", "room 303"] },
-    { "id": "pillar_w", "name": "West of pillar", "kind": "junction", "point": { "x": 9, "y": 14 }, "isDestination": false, "aliases": [] },
-    { "id": "pillar_wn", "name": "Pillar bypass west", "kind": "junction", "point": { "x": 9, "y": 12 }, "isDestination": false, "aliases": [] },
-    { "id": "pillar_en", "name": "Pillar bypass east", "kind": "junction", "point": { "x": 11, "y": 12 }, "isDestination": false, "aliases": [] },
-    { "id": "pillar_e", "name": "East of pillar", "kind": "junction", "point": { "x": 11, "y": 14 }, "isDestination": false, "aliases": [] },
-    { "id": "room310", "name": "Meeting Room 310", "kind": "room", "point": { "x": 13, "y": 14 }, "isDestination": true, "aliases": ["310", "three ten", "three one zero", "meeting room", "room 310"] }
+    {
+      "id": "entrance",
+      "name": "Main Entrance",
+      "kind": "entrance",
+      "point": {
+        "x": 15,
+        "y": 24
+      },
+      "isDestination": true,
+      "aliases": [
+        "entrance",
+        "main entrance",
+        "exit",
+        "front door"
+      ]
+    },
+    {
+      "id": "hall_south",
+      "name": "South Hallway",
+      "kind": "junction",
+      "point": {
+        "x": 15,
+        "y": 20
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "hall_coffee",
+      "name": "Hallway outside Coffee Shop",
+      "kind": "junction",
+      "point": {
+        "x": 15,
+        "y": 17
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "central",
+      "name": "Central Junction",
+      "kind": "junction",
+      "point": {
+        "x": 15,
+        "y": 12
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "hall_302",
+      "name": "Hallway by Room 302",
+      "kind": "junction",
+      "point": {
+        "x": 10,
+        "y": 12
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "hall_west",
+      "name": "West Hallway",
+      "kind": "junction",
+      "point": {
+        "x": 4,
+        "y": 12
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "elevators",
+      "name": "Elevators",
+      "kind": "amenity",
+      "point": {
+        "x": 1,
+        "y": 12
+      },
+      "isDestination": true,
+      "aliases": [
+        "elevator",
+        "elevators",
+        "lift"
+      ]
+    },
+    {
+      "id": "hall_305",
+      "name": "Hallway by Computer Lab",
+      "kind": "junction",
+      "point": {
+        "x": 19,
+        "y": 12
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "pillar_w",
+      "name": "West of pillar",
+      "kind": "junction",
+      "point": {
+        "x": 22,
+        "y": 12
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "pillar_wn",
+      "name": "Pillar bypass west",
+      "kind": "junction",
+      "point": {
+        "x": 22,
+        "y": 10
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "pillar_en",
+      "name": "Pillar bypass east",
+      "kind": "junction",
+      "point": {
+        "x": 24,
+        "y": 10
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "pillar_e",
+      "name": "East of pillar",
+      "kind": "junction",
+      "point": {
+        "x": 24,
+        "y": 12
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "hall_east",
+      "name": "East Hallway",
+      "kind": "junction",
+      "point": {
+        "x": 26,
+        "y": 12
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "stairs",
+      "name": "Stairwell",
+      "kind": "amenity",
+      "point": {
+        "x": 29,
+        "y": 12
+      },
+      "isDestination": true,
+      "aliases": [
+        "stairs",
+        "stairwell",
+        "staircase"
+      ]
+    },
+    {
+      "id": "room301",
+      "name": "Room 301",
+      "kind": "room",
+      "point": {
+        "x": 4,
+        "y": 7
+      },
+      "isDestination": true,
+      "aliases": [
+        "301",
+        "three oh one",
+        "three zero one",
+        "room 301"
+      ]
+    },
+    {
+      "id": "room303",
+      "name": "Room 303",
+      "kind": "room",
+      "point": {
+        "x": 4,
+        "y": 17
+      },
+      "isDestination": true,
+      "aliases": [
+        "303",
+        "three oh three",
+        "three zero three",
+        "room 303"
+      ]
+    },
+    {
+      "id": "room302",
+      "name": "Room 302",
+      "kind": "room",
+      "point": {
+        "x": 10,
+        "y": 7
+      },
+      "isDestination": true,
+      "aliases": [
+        "302",
+        "three oh two",
+        "three zero two",
+        "room 302"
+      ]
+    },
+    {
+      "id": "restroom",
+      "name": "Restroom",
+      "kind": "amenity",
+      "point": {
+        "x": 10,
+        "y": 17
+      },
+      "isDestination": true,
+      "aliases": [
+        "restroom",
+        "bathroom",
+        "toilet"
+      ]
+    },
+    {
+      "id": "lab305",
+      "name": "Computer Lab 305",
+      "kind": "room",
+      "point": {
+        "x": 19,
+        "y": 7
+      },
+      "isDestination": true,
+      "aliases": [
+        "305",
+        "three oh five",
+        "computer lab",
+        "lab",
+        "room 305"
+      ]
+    },
+    {
+      "id": "coffee",
+      "name": "Coffee Shop",
+      "kind": "amenity",
+      "point": {
+        "x": 19,
+        "y": 17
+      },
+      "isDestination": true,
+      "aliases": [
+        "coffee",
+        "coffee shop",
+        "cafe"
+      ]
+    },
+    {
+      "id": "library306",
+      "name": "Library 306",
+      "kind": "room",
+      "point": {
+        "x": 26,
+        "y": 7
+      },
+      "isDestination": true,
+      "aliases": [
+        "306",
+        "three oh six",
+        "library",
+        "room 306"
+      ]
+    },
+    {
+      "id": "room310",
+      "name": "Meeting Room 310",
+      "kind": "room",
+      "point": {
+        "x": 26,
+        "y": 17
+      },
+      "isDestination": true,
+      "aliases": [
+        "310",
+        "three ten",
+        "three one zero",
+        "meeting room",
+        "room 310"
+      ]
+    }
   ],
   "connections": [
-    { "from": "entrance", "to": "restroom" },
-    { "from": "restroom", "to": "coffee" },
-    { "from": "coffee", "to": "cross" },
-    { "from": "cross", "to": "room302" },
-    { "from": "room302", "to": "room301" },
-    { "from": "cross", "to": "room303" },
-    { "from": "cross", "to": "pillar_w" },
-    { "from": "pillar_w", "to": "pillar_wn" },
-    { "from": "pillar_wn", "to": "pillar_en" },
-    { "from": "pillar_en", "to": "pillar_e" },
-    { "from": "pillar_e", "to": "room310" }
+    {
+      "from": "entrance",
+      "to": "hall_south"
+    },
+    {
+      "from": "hall_south",
+      "to": "hall_coffee"
+    },
+    {
+      "from": "hall_coffee",
+      "to": "central"
+    },
+    {
+      "from": "hall_coffee",
+      "to": "coffee"
+    },
+    {
+      "from": "central",
+      "to": "hall_302"
+    },
+    {
+      "from": "hall_302",
+      "to": "hall_west"
+    },
+    {
+      "from": "hall_west",
+      "to": "elevators"
+    },
+    {
+      "from": "hall_west",
+      "to": "room301"
+    },
+    {
+      "from": "hall_west",
+      "to": "room303"
+    },
+    {
+      "from": "hall_302",
+      "to": "room302"
+    },
+    {
+      "from": "hall_302",
+      "to": "restroom"
+    },
+    {
+      "from": "central",
+      "to": "hall_305"
+    },
+    {
+      "from": "hall_305",
+      "to": "lab305"
+    },
+    {
+      "from": "hall_305",
+      "to": "pillar_w"
+    },
+    {
+      "from": "pillar_w",
+      "to": "pillar_wn"
+    },
+    {
+      "from": "pillar_wn",
+      "to": "pillar_en"
+    },
+    {
+      "from": "pillar_en",
+      "to": "pillar_e"
+    },
+    {
+      "from": "pillar_e",
+      "to": "hall_east"
+    },
+    {
+      "from": "hall_east",
+      "to": "library306"
+    },
+    {
+      "from": "hall_east",
+      "to": "room310"
+    },
+    {
+      "from": "hall_east",
+      "to": "stairs"
+    }
   ],
   "beacons": [
-    { "id": "B01", "point": { "x": 7, "y": 26 }, "radius": 1, "locationID": "entrance" },
-    { "id": "B02", "point": { "x": 7, "y": 24 }, "radius": 1, "locationID": "restroom" },
-    { "id": "B03", "point": { "x": 7, "y": 22 }, "radius": 1, "locationID": "coffee" },
-    { "id": "B04", "point": { "x": 7, "y": 18 }, "radius": 1, "locationID": null },
-    { "id": "B05", "point": { "x": 7, "y": 14 }, "radius": 1, "locationID": "cross" },
-    { "id": "B06", "point": { "x": 7, "y": 8 }, "radius": 1, "locationID": "room302" },
-    { "id": "B07", "point": { "x": 7, "y": 4 }, "radius": 1, "locationID": "room301" },
-    { "id": "B08", "point": { "x": 4, "y": 14 }, "radius": 1, "locationID": null },
-    { "id": "B09", "point": { "x": 1, "y": 14 }, "radius": 1, "locationID": "room303" },
-    { "id": "B10", "point": { "x": 9, "y": 13 }, "radius": 1, "locationID": "pillar_w" },
-    { "id": "B11", "point": { "x": 13, "y": 14 }, "radius": 1, "locationID": "room310" },
-    { "id": "B12", "point": { "x": 11, "y": 12 }, "radius": 1, "locationID": "pillar_en" }
+    {
+      "id": "B01",
+      "point": {
+        "x": 15,
+        "y": 24
+      },
+      "radius": 1,
+      "locationID": "entrance"
+    },
+    {
+      "id": "B02",
+      "point": {
+        "x": 15,
+        "y": 20
+      },
+      "radius": 1,
+      "locationID": "hall_south"
+    },
+    {
+      "id": "B03",
+      "point": {
+        "x": 15,
+        "y": 17
+      },
+      "radius": 1,
+      "locationID": "hall_coffee"
+    },
+    {
+      "id": "B04",
+      "point": {
+        "x": 19,
+        "y": 17
+      },
+      "radius": 1,
+      "locationID": "coffee"
+    },
+    {
+      "id": "B05",
+      "point": {
+        "x": 15,
+        "y": 12
+      },
+      "radius": 1,
+      "locationID": "central"
+    },
+    {
+      "id": "B06",
+      "point": {
+        "x": 10,
+        "y": 12
+      },
+      "radius": 1,
+      "locationID": "hall_302"
+    },
+    {
+      "id": "B07",
+      "point": {
+        "x": 10,
+        "y": 7
+      },
+      "radius": 1,
+      "locationID": "room302"
+    },
+    {
+      "id": "B08",
+      "point": {
+        "x": 10,
+        "y": 17
+      },
+      "radius": 1,
+      "locationID": "restroom"
+    },
+    {
+      "id": "B09",
+      "point": {
+        "x": 4,
+        "y": 12
+      },
+      "radius": 1,
+      "locationID": "hall_west"
+    },
+    {
+      "id": "B10",
+      "point": {
+        "x": 4,
+        "y": 7
+      },
+      "radius": 1,
+      "locationID": "room301"
+    },
+    {
+      "id": "B11",
+      "point": {
+        "x": 4,
+        "y": 17
+      },
+      "radius": 1,
+      "locationID": "room303"
+    },
+    {
+      "id": "B12",
+      "point": {
+        "x": 1,
+        "y": 12
+      },
+      "radius": 1,
+      "locationID": "elevators"
+    },
+    {
+      "id": "B13",
+      "point": {
+        "x": 19,
+        "y": 12
+      },
+      "radius": 1,
+      "locationID": "hall_305"
+    },
+    {
+      "id": "B14",
+      "point": {
+        "x": 19,
+        "y": 7
+      },
+      "radius": 1,
+      "locationID": "lab305"
+    },
+    {
+      "id": "B15",
+      "point": {
+        "x": 22,
+        "y": 11
+      },
+      "radius": 1,
+      "locationID": "pillar_w"
+    },
+    {
+      "id": "B16",
+      "point": {
+        "x": 24,
+        "y": 10
+      },
+      "radius": 1,
+      "locationID": "pillar_en"
+    },
+    {
+      "id": "B17",
+      "point": {
+        "x": 26,
+        "y": 12
+      },
+      "radius": 1,
+      "locationID": "hall_east"
+    },
+    {
+      "id": "B18",
+      "point": {
+        "x": 26,
+        "y": 7
+      },
+      "radius": 1,
+      "locationID": "library306"
+    },
+    {
+      "id": "B19",
+      "point": {
+        "x": 26,
+        "y": 17
+      },
+      "radius": 1,
+      "locationID": "room310"
+    },
+    {
+      "id": "B20",
+      "point": {
+        "x": 29,
+        "y": 12
+      },
+      "radius": 1,
+      "locationID": "stairs"
+    }
   ],
   "obstacles": [
-    { "id": "P1", "name": "Support pillar", "point": { "x": 10, "y": 14 }, "nearLocationID": "pillar_w", "guidance": "Pillar ahead. Take 2 steps to the left." }
+    {
+      "id": "P1",
+      "name": "Support pillar",
+      "point": {
+        "x": 23,
+        "y": 12
+      },
+      "nearLocationID": "pillar_w",
+      "guidance": "Pillar ahead. Take 2 steps to the left."
+    }
   ]
 }

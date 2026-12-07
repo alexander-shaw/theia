@@ -3,7 +3,7 @@ import XCTest
 
 final class NavigationSessionTests: XCTestCase {
     private func makeSession() throws -> NavigationSession {
-        NavigationSession(building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)))
+        NavigationSession(building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)))
     }
 
     private let entrance = LocationEstimate(beaconID: "B01", point: GridPoint(x: 7, y: 26), locationID: "entrance", description: "Main Entrance")

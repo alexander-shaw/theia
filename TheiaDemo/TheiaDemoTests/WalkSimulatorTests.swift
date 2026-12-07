@@ -4,7 +4,7 @@ import XCTest
 @MainActor
 final class WalkSimulatorTests: XCTestCase {
     private func makeSimulator(start: String = "entrance") throws -> WalkSimulator {
-        let building = try BuildingLoader.load(bundle: Bundle(for: EventLog.self))
+        let building = try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self))
         return WalkSimulator(building: building, log: EventLog(), start: start)
     }
 

@@ -31,7 +31,7 @@ final class KeyRouterTests: XCTestCase {
     }
 
     func testModelHandlesKeys() throws {
-        let model = DemoModel(building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)))
+        let model = DemoModel(building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)))
         model.handleKey(.walk(.north))
         XCTAssertEqual(model.simulator.position, GridPoint(x: 7, y: 25))
         model.handleKey(.toggleSignal)

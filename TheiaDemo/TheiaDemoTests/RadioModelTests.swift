@@ -3,7 +3,7 @@ import XCTest
 
 final class RadioModelTests: XCTestCase {
     private func makeModel(_ profile: RadioProfile = .noiseless) throws -> RadioModel {
-        RadioModel(building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)), profile: profile)
+        RadioModel(building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)), profile: profile)
     }
 
     private func beacon(_ id: String, in model: RadioModel) throws -> Beacon {

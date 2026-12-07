@@ -5,7 +5,7 @@ import XCTest
 @MainActor
 final class ScenarioTests: XCTestCase {
     private func makeModel() throws -> DemoModel {
-        DemoModel(building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)))
+        DemoModel(building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)))
     }
 
     private func spoken(_ model: DemoModel) -> [String] {

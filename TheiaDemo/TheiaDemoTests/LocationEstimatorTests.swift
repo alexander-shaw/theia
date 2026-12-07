@@ -3,7 +3,7 @@ import XCTest
 
 final class LocationEstimatorTests: XCTestCase {
     private func makeEstimator() throws -> LocationEstimator {
-        LocationEstimator(building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)))
+        LocationEstimator(building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)))
     }
 
     func testFirstKnownBeaconMovesToEntrance() throws {

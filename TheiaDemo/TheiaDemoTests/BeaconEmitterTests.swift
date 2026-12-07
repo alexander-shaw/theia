@@ -4,7 +4,7 @@ import XCTest
 @MainActor
 final class BeaconEmitterTests: XCTestCase {
     private func makeEmitter() throws -> BeaconEmitter {
-        BeaconEmitter(building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)))
+        BeaconEmitter(building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)))
     }
 
     func testReadingsFollowBeaconRange() throws {

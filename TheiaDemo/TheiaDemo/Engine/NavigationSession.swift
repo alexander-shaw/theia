@@ -55,6 +55,8 @@ final class NavigationSession {
     /// The known obstacle currently being guided around, if any.
     private(set) var activeObstacle: Obstacle?
     private var announcedObstacleIDs: Set<String> = []
+    /// Obstacles whose guidance was already triggered from a fine position.
+    private var triggeredObstacleIDs: Set<String> = []
     /// The first instruction of the last plan; used to avoid repeating the same spoken line.
     private var plannedText: String?
     /// Set when fine positions (radio mode) track progress; zone updates then only check for arrival.
@@ -115,6 +117,20 @@ final class NavigationSession {
                 + replanned
         }
         offRouteCount = 0
+
+        // Known obstacle: guide around it once the person reaches the place it is announced from.
+        for obstacle in building.obstacles
+        where !announcedObstacleIDs.contains(obstacle.id) && !triggeredObstacleIDs.contains(obstacle.id) {
+            guard let near = building.location(obstacle.nearLocationID),
+                  obstacleToAnnounce(near: near.id, route: route) != nil else { continue }
+            let nearIndex = route.cells.firstIndex(of: near.point) ?? Int.max
+            if cell == near.point || (nearIndex != Int.max && bestIndex > nearIndex) {
+                triggeredObstacleIDs.insert(obstacle.id)
+                plannedText = nil
+                return plan(from: near.point, destinationID: destinationID, isReplan: true, nearLocationID: near.id)
+            }
+        }
+
         recentIndices.append(bestIndex)
         if recentIndices.count > max(1, fineSmoothing) {
             recentIndices.removeFirst(recentIndices.count - max(1, fineSmoothing))
@@ -154,6 +170,7 @@ final class NavigationSession {
     func start(destinationID: String, estimate: LocationEstimate?, hasValidLocation: Bool) -> [Output] {
         clearRoute()
         announcedObstacleIDs = []
+        triggeredObstacleIDs = []
         guard building.location(destinationID) != nil else {
             return fail("Unknown destination")
         }
@@ -173,10 +190,8 @@ final class NavigationSession {
             if usesFinePosition {
                 // Fine positions track progress and rerouting; a zone change confirms arrival
                 // and triggers known-obstacle guidance.
+                // Known obstacles are announced from the fine position (see `positionUpdated`).
                 if isArrival(destinationID, estimate) { return arrive(destinationID) }
-                if let route, obstacleToAnnounce(near: estimate.locationID, route: route) != nil {
-                    return advance(destinationID, estimate, isReplan: true)
-                }
                 return []
             }
             return advance(destinationID, estimate, isReplan: true)
@@ -230,6 +245,7 @@ final class NavigationSession {
         if state == .idle { return [] }
         clearRoute()
         announcedObstacleIDs = []
+        triggeredObstacleIDs = []
         state = .idle
         return [.speak("Navigation stopped.")]
     }
@@ -238,6 +254,7 @@ final class NavigationSession {
     func reset() {
         clearRoute()
         announcedObstacleIDs = []
+        triggeredObstacleIDs = []
         state = .idle
     }
 

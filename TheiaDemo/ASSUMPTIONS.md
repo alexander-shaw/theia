@@ -33,3 +33,5 @@ This prototype demonstrates requirements logic, not verified real-world capabili
 - Speech recognition in the Simulator depends on the Mac microphone and Apple's speech service; typed and quick-phrase input stand in for it.
 - The fall alert is started by the presenter, and the phone handoff is a mock screen. No call or message is ever sent.
 - Tested with unit tests on a GitHub macOS runner and by code review; it has not been tested with VoiceOver users.
+
+- **Floor plan**: the demo floor (`Resources/building.json`) is invented, not a real building. Rooms are open rectangles with one door each; furniture and people are not modelled. The earlier, simpler floor is kept as `Resources/building-classic.json` and is used by the engine's unit tests, so those tests keep checking exact routes and wording; `CampusBuildingTests` covers the demo floor.

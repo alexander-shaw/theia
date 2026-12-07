@@ -6,13 +6,13 @@ import XCTest
 final class VoiceCommandTests: XCTestCase {
     private func makeModel() throws -> DemoModel {
         DemoModel(
-            building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)),
+            building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)),
             radioProfile: .noiseless
         )
     }
 
     func testMatcherRecognizesWhereAmI() throws {
-        let matcher = DestinationMatcher(building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)))
+        let matcher = DestinationMatcher(building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)))
         XCTAssertEqual(matcher.match("Where am I?"), .command(.whereAmI))
         XCTAssertEqual(matcher.match("repeat that"), .command(.repeatLast))
     }

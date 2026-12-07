@@ -19,6 +19,11 @@ struct InstructionGenerator {
         var heading: GridPoint
         var steps: Int
         var end: GridPoint
+        var throughDoor: Bool
+    }
+
+    private func isDoor(_ cell: GridPoint) -> Bool {
+        building.areas.contains { $0.kind == .door && $0.rect.contains(cell) }
     }
 
     func instructions(for route: Route) -> [RouteInstruction] {
@@ -29,18 +34,20 @@ struct InstructionGenerator {
             let length = from.manhattan(to: to)
             guard length > 0 else { continue }
             let heading = GridPoint(x: (to.x - from.x).signum(), y: (to.y - from.y).signum())
+            let door = building.cells(from: from, to: to).dropFirst().contains { isDoor($0) }
             if let last = runs.last, last.heading == heading {
                 runs[runs.count - 1].steps += length
                 runs[runs.count - 1].end = to
+                runs[runs.count - 1].throughDoor = last.throughDoor || door
             } else {
-                runs.append(Run(heading: heading, steps: length, end: to))
+                runs.append(Run(heading: heading, steps: length, end: to, throughDoor: door))
             }
         }
 
         let destinationName = building.location(route.destinationID)?.name ?? route.destinationID
         var result: [RouteInstruction] = []
         for (index, run) in runs.enumerated() {
-            let walk = "Walk \(stepsText(run.steps))."
+            let walk = "Walk \(stepsText(run.steps))\(run.throughDoor ? " through the door" : "")."
             if index + 1 < runs.count {
                 let next = runs[index + 1].heading
                 let cross = run.heading.x * next.y - run.heading.y * next.x
