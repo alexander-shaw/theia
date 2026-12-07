@@ -8,20 +8,14 @@ struct PresenterView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let wide = geo.size.width >= 700
+            let wide = geo.size.width >= 1000
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text("Presenter simulation")
-                            .font(.title2.weight(.bold))
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        SimulatedBadge()
-                    }
+                VStack(alignment: .leading, spacing: 14) {
+                    header
                     if wide {
-                        HStack(alignment: .top, spacing: 16) {
+                        HStack(alignment: .top, spacing: 14) {
                             mapColumn
-                                .frame(width: geo.size.width * 0.42)
+                                .frame(width: geo.size.width * 0.5)
                             controlColumn
                         }
                     } else {
@@ -32,46 +26,114 @@ struct PresenterView: View {
                 .padding(16)
             }
         }
-        .background(Color(white: 0.96))
+        .background(PresenterStyle.page)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Presenter simulation")
+                        .font(.title2.weight(.heavy))
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Where the person really is, and what Theia works out from beacon signals.")
+                        .font(.subheadline)
+                        .opacity(0.85)
+                }
+                Spacer()
+                SimulatedBadge()
+            }
+            TheiaThinksLine(model: model)
+        }
+        .foregroundStyle(.white)
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(LinearGradient(
+                    colors: [TheiaTheme.inkDeep, TheiaTheme.ink],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ))
+        )
     }
 
     private var mapColumn: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            PresenterFloorPlan(model: model, simulator: model.simulator)
-                .frame(maxWidth: .infinity)
-                .frame(height: 360)
-            FloorPlanLegend()
-            if model.usesRadio {
-                Text("Orange cross: Theia's computed fix with its uncertainty. Dashed circles: estimated range to the strongest beacons. Red dashes: error to the true position.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        PresenterCard(title: "Floor plan", symbol: "map.fill") {
+            VStack(alignment: .leading, spacing: 10) {
+                PresenterFloorPlan(model: model, simulator: model.simulator)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 420)
+                FloorPlanLegend()
+                if model.usesRadio {
+                    Text("Orange cross: Theia's computed fix with its uncertainty. Dashed circles: estimated range to the strongest beacons. Red dashes: error to the true position.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
-            TheiaThinksLine(model: model)
         }
     }
 
     private var controlColumn: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
+            PresenterCard(title: "Walk the person", symbol: "figure.walk") {
+                SimulatorControlsView(building: model.building, simulator: model.simulator)
+            }
+            PresenterCard(title: "Scenario controls", symbol: "slider.horizontal.3") {
+                SignalControlsView(model: model)
+            }
             if model.usesRadio {
                 SignalDashboardView(monitor: model.monitor)
             }
-            SignalControlsView(model: model)
-            SimulatorControlsView(building: model.building, simulator: model.simulator)
-            EventLogPanel(log: model.log)
-                .frame(height: 260)
+            PresenterCard(title: "Event log", symbol: "list.bullet.rectangle") {
+                EventLogPanel(log: model.log)
+                    .frame(height: 260)
+            }
         }
+        .tint(TheiaTheme.ink)
     }
 }
 
-/// "Theia thinks" status line, observing only the model.
+/// Shared presenter colors.
+enum PresenterStyle {
+    static let page = Color(red: 0.93, green: 0.95, blue: 0.96)
+}
+
+/// White section card with an icon title, used for every presenter section.
+struct PresenterCard<Content: View>: View {
+    let title: String
+    let symbol: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(title, systemImage: symbol)
+                .font(.headline)
+                .foregroundStyle(TheiaTheme.ink)
+                .accessibilityAddTraits(.isHeader)
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color.white)
+                .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
+        )
+    }
+}
+
+/// "Theia thinks" status chip, observing only the model.
 struct TheiaThinksLine: View {
     @ObservedObject var model: DemoModel
 
     var body: some View {
         let place = model.theiaEstimate?.description ?? "Unknown"
         let text = "Theia thinks: \(place) — \(model.theiaStatus.label)"
-        Text(text)
+        Label(text, systemImage: "location.fill.viewfinder")
             .font(.callout.weight(.semibold))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Capsule().fill(Color.white.opacity(0.16)))
             .accessibilityLabel(text)
     }
 }
@@ -140,10 +202,15 @@ struct SignalControlsView: View {
             }
             .buttonStyle(.bordered)
             .font(.callout)
-            Button("Simulate fall (F)") { model.simulateFall() }
-                .accessibilityLabel("Simulate fall")
-                .buttonStyle(.bordered)
-                .font(.callout)
+            Button {
+                model.simulateFall()
+            } label: {
+                Label("Simulate fall (F)", systemImage: "figure.fall")
+            }
+            .accessibilityLabel("Simulate fall")
+            .buttonStyle(.borderedProminent)
+            .tint(TheiaTheme.danger)
+            .font(.callout.weight(.semibold))
         }
     }
 }
@@ -151,12 +218,12 @@ struct SignalControlsView: View {
 /// Marks content that is simulated rather than verified real-world behaviour (NFR-08).
 struct SimulatedBadge: View {
     var body: some View {
-        Text("SIMULATED")
+        Label("SIMULATED", systemImage: "testtube.2")
             .font(.caption.weight(.heavy))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(Color.orange.opacity(0.2))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.orange, lineWidth: 1.5))
+            .foregroundStyle(Color(red: 0.35, green: 0.2, blue: 0.0))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(Color(red: 1.0, green: 0.8, blue: 0.4)))
             .accessibilityLabel("Simulated capability")
     }
 }
@@ -173,13 +240,25 @@ struct EventLogView: View {
         return f
     }()
 
+    /// Dark chip colors, each with white text above 4.5:1 contrast. The kind is also written out.
+    static func color(_ kind: EventLog.Kind) -> Color {
+        switch kind {
+        case .system: return Color(white: 0.35)
+        case .user: return Color(red: 0.1, green: 0.35, blue: 0.75)
+        case .beacon: return Color(red: 0.45, green: 0.2, blue: 0.65)
+        case .location: return Color(red: 0.0, green: 0.42, blue: 0.42)
+        case .navigation: return Color(red: 0.05, green: 0.45, blue: 0.2)
+        case .speech: return Color(red: 0.55, green: 0.33, blue: 0.0)
+        case .emergency: return Color(red: 0.7, green: 0.07, blue: 0.11)
+        }
+    }
+
     private var visible: ArraySlice<EventLog.Entry> {
         entries.suffix(Self.visibleCount)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Event log").font(.headline)
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 4) {
@@ -189,16 +268,22 @@ struct EventLogView: View {
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(.secondary)
                                 Text(entry.kind.rawValue)
-                                    .font(.caption.weight(.bold).monospaced())
-                                    .frame(width: 84, alignment: .leading)
+                                    .font(.caption2.weight(.heavy).monospaced())
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Capsule().fill(Self.color(entry.kind)))
+                                    .frame(width: 88, alignment: .leading)
                                 Text(entry.message).font(.callout)
                             }
+                            .padding(.vertical, 1)
                             .id(entry.id)
                         }
                     }
                     .padding(.horizontal, 6)
                 }
-                .background(Color.white)
+                .background(PresenterStyle.page.opacity(0.5))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .onChange(of: entries.last?.id) { _, last in
                     if let last { proxy.scrollTo(last, anchor: .bottom) }
                 }

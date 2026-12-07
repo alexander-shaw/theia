@@ -12,7 +12,9 @@ struct FloorPlanView: View {
 
     private static let personColor = Color(red: 0.0, green: 0.4, blue: 0.4)
     private static let estimateColor = Color.orange
-    private static let routeColor = Color.blue
+    private static let routeColor = Color(red: 0.12, green: 0.42, blue: 0.95)
+    private static let wallColor = Color(red: 0.16, green: 0.22, blue: 0.27)
+    private static let doorColor = Color(red: 0.85, green: 0.55, blue: 0.15)
 
     var body: some View {
         Canvas { context, size in
@@ -31,10 +33,10 @@ struct FloorPlanView: View {
 
     private func areaColor(_ kind: Area.Kind) -> Color {
         switch kind {
-        case .hallway: return Color(white: 0.85)
-        case .room: return Color(red: 0.92, green: 0.96, blue: 1.0)
-        case .door: return Color(white: 0.6)
-        case .lobby: return Color(white: 0.8)
+        case .hallway: return Color(red: 0.86, green: 0.88, blue: 0.9)
+        case .room: return Color.white
+        case .door: return Color(red: 0.86, green: 0.88, blue: 0.9)
+        case .lobby: return Color(red: 0.8, green: 0.85, blue: 0.88)
         }
     }
 
@@ -66,20 +68,42 @@ struct FloorPlanView: View {
             width: cell * CGFloat(building.width),
             height: cell * CGFloat(building.height)
         )
-        context.fill(Path(outline), with: .color(Color(white: 0.98)))
-        context.stroke(Path(outline), with: .color(Color(white: 0.6)), lineWidth: 1)
-
-        // Areas.
-        for area in building.areas {
-            let r = rect(area.rect)
-            context.fill(Path(r), with: .color(areaColor(area.kind)))
-            if area.kind == .room {
-                context.stroke(Path(r), with: .color(Color(white: 0.2)), lineWidth: 1.5)
+        context.fill(
+            Path(roundedRect: outline, cornerRadius: cell * 0.4),
+            with: .color(Color(red: 0.95, green: 0.97, blue: 0.98))
+        )
+        // Blueprint-style dot grid: one dot per walkable cell corner.
+        var grid = Path()
+        let dot = max(0.6, cell * 0.05)
+        for gx in 0...building.width {
+            for gy in 0...building.height {
+                let p = CGPoint(x: originX + CGFloat(gx) * cell, y: originY + CGFloat(gy) * cell)
+                grid.addEllipse(in: CGRect(x: p.x - dot, y: p.y - dot, width: dot * 2, height: dot * 2))
             }
+        }
+        context.fill(grid, with: .color(Color(red: 0.6, green: 0.7, blue: 0.78).opacity(0.5)))
+
+        // Areas: corridors first, then rooms with walls, then doors as openings in the walls.
+        for area in building.areas where area.kind != .room && area.kind != .door {
+            context.fill(Path(rect(area.rect)), with: .color(areaColor(area.kind)))
+        }
+        for area in building.areas where area.kind == .room {
+            let r = rect(area.rect)
+            let shape = Path(roundedRect: r, cornerRadius: cell * 0.25)
+            context.fill(shape, with: .color(areaColor(area.kind)))
+            context.stroke(shape, with: .color(Self.wallColor), lineWidth: max(1.5, cell * 0.12))
+        }
+        for area in building.areas where area.kind == .door {
+            let r = rect(area.rect).insetBy(dx: -cell * 0.08, dy: -cell * 0.08)
+            context.fill(Path(r), with: .color(areaColor(area.kind)))
+            context.fill(
+                Path(roundedRect: rect(area.rect).insetBy(dx: cell * 0.15, dy: cell * 0.15), cornerRadius: cell * 0.1),
+                with: .color(Self.doorColor)
+            )
         }
 
         // Destination labels, at the center of the matching room (or the lobby for the entrance).
-        let labelFont = Font.system(size: max(8, cell * 0.45))
+        let labelFont = Font.system(size: max(8, cell * 0.5), weight: .semibold)
         for location in building.destinations {
             var matching: Area? = building.areas.first {
                 $0.kind == .room && $0.id.replacingOccurrences(of: "_", with: "") == location.id
@@ -95,7 +119,7 @@ struct FloorPlanView: View {
                 anchor = center(location.point)
             }
             context.draw(
-                Text(location.name).font(labelFont).foregroundColor(.black),
+                Text(location.name).font(labelFont).foregroundColor(Self.wallColor),
                 at: anchor
             )
         }
@@ -135,11 +159,31 @@ struct FloorPlanView: View {
             var path = Path()
             path.move(to: points[0])
             for point in points.dropFirst() { path.addLine(to: point) }
+            // Soft glow under a solid line.
             context.stroke(
                 path,
-                with: .color(Self.routeColor.opacity(0.85)),
-                style: StrokeStyle(lineWidth: max(3, cell * 0.25), lineCap: .round, lineJoin: .round)
+                with: .color(Self.routeColor.opacity(0.22)),
+                style: StrokeStyle(lineWidth: max(8, cell * 0.7), lineCap: .round, lineJoin: .round)
             )
+            context.stroke(
+                path,
+                with: .color(Self.routeColor),
+                style: StrokeStyle(lineWidth: max(3, cell * 0.24), lineCap: .round, lineJoin: .round)
+            )
+            // Destination pin at the end of the route.
+            if let end = points.last {
+                let r = max(6, cell * 0.55)
+                let head = CGRect(x: end.x - r, y: end.y - r * 2.6, width: r * 2, height: r * 2)
+                var pin = Path()
+                pin.move(to: end)
+                pin.addLine(to: CGPoint(x: head.midX - r * 0.75, y: head.midY + r * 0.6))
+                pin.addLine(to: CGPoint(x: head.midX + r * 0.75, y: head.midY + r * 0.6))
+                pin.closeSubpath()
+                pin.addEllipse(in: head)
+                context.fill(pin, with: .color(Self.routeColor))
+                let inner = head.insetBy(dx: r * 0.45, dy: r * 0.45)
+                context.fill(Path(ellipseIn: inner), with: .color(.white))
+            }
         }
 
         // Theia's estimate: hollow ring.
@@ -153,10 +197,15 @@ struct FloorPlanView: View {
         // True person: solid circle.
         if let person {
             let c = center(person)
-            let radius = cell * 0.35
+            let halo = cell * 0.8
+            context.fill(
+                Path(ellipseIn: CGRect(x: c.x - halo, y: c.y - halo, width: halo * 2, height: halo * 2)),
+                with: .color(Self.personColor.opacity(0.18))
+            )
+            let radius = cell * 0.4
             let dot = Path(ellipseIn: CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2))
             context.fill(dot, with: .color(Self.personColor))
-            context.stroke(dot, with: .color(.white), lineWidth: 1.5)
+            context.stroke(dot, with: .color(.white), lineWidth: max(1.5, cell * 0.1))
         }
     }
 }
@@ -169,13 +218,14 @@ struct FloorPlanLegend: View {
             item(Circle().stroke(Color.orange, lineWidth: 2.5).frame(width: 12, height: 12), "Theia estimate")
             item(Circle().stroke(Color.purple, lineWidth: 1.5).frame(width: 12, height: 12), "Beacon")
             item(Rectangle().fill(Color(white: 0.2)).frame(width: 12, height: 12), "Pillar")
-            item(Capsule().fill(Color.blue).frame(width: 16, height: 4), "Route")
+            item(Capsule().fill(Color(red: 0.12, green: 0.42, blue: 0.95)).frame(width: 16, height: 4), "Route")
+            item(RoundedRectangle(cornerRadius: 2).fill(Color(red: 0.85, green: 0.55, blue: 0.15)).frame(width: 12, height: 12), "Door")
         }
         .font(.caption)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Legend: filled circle is the person, orange ring is Theia's estimate, purple ring is a beacon, square is the pillar, blue line is the route")
+        .accessibilityLabel("Legend: filled circle is the person, orange ring is Theia's estimate, purple ring is a beacon, square is the pillar, blue line is the route, amber square is a door")
     }
 
     private func item<S: View>(_ symbol: S, _ text: String) -> some View {

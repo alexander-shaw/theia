@@ -7,20 +7,37 @@ struct RootView: View {
     static let sideBySideMinWidth: CGFloat = 900
     /// Width of the phone-sized Theia pane in the side-by-side layout.
     static let phoneWidth: CGFloat = 390
+    /// Width of the black bezel drawn around the phone-sized pane.
+    static let phoneBezel: CGFloat = 10
 
     /// Not observed on purpose: the root only routes keys, so model changes do not rebuild the whole layout.
     let model: DemoModel
-    @State private var tab = 0
+    /// Launch with `-showPresenter` to open on the Presenter tab (handy for screenshots).
+    @State private var tab = ProcessInfo.processInfo.arguments.contains("-showPresenter") ? 1 : 0
 
     var body: some View {
         GeometryReader { geo in
             if geo.size.width >= Self.sideBySideMinWidth {
                 HStack(spacing: 0) {
-                    TheiaAppView()
-                        .frame(width: Self.phoneWidth)
-                        .overlay(alignment: .trailing) {
-                            Rectangle().fill(TheiaTheme.border).frame(width: 2)
+                    VStack(spacing: 10) {
+                        PhoneFrame {
+                            TheiaAppView()
                         }
+                        Label("Theia on iPhone", systemImage: "iphone")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                    }
+                    .padding(.vertical, 14)
+                    .frame(width: Self.phoneWidth + 2 * Self.phoneBezel + 36)
+                    .frame(maxHeight: .infinity)
+                    .background(
+                        LinearGradient(
+                            colors: [TheiaTheme.inkDeep, TheiaTheme.ink],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .ignoresSafeArea()
+                    )
                     PresenterView(model: model)
                 }
             } else {
@@ -42,6 +59,53 @@ struct RootView: View {
             KeyCaptureView { [model] key in model.keys.handle(key, from: .responder) }
                 .frame(width: 1, height: 1)
         )
+    }
+}
+
+/// A phone-shaped frame around the Theia app in the side-by-side layout, so the audience sees
+/// exactly what the user's phone shows. Decoration only: hidden from VoiceOver.
+struct PhoneFrame<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            statusBar
+            content
+        }
+        .frame(width: RootView.phoneWidth)
+        .background(TheiaTheme.page)
+        .clipShape(RoundedRectangle(cornerRadius: 44, style: .continuous))
+        .padding(RootView.phoneBezel)
+        .background(
+            RoundedRectangle(cornerRadius: 54, style: .continuous)
+                .fill(Color.black)
+                .shadow(color: .black.opacity(0.45), radius: 18, y: 10)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 54, style: .continuous)
+                .stroke(Color(white: 0.35), lineWidth: 1.5)
+        )
+    }
+
+    private var statusBar: some View {
+        ZStack {
+            TheiaTheme.ink
+            HStack {
+                Text("9:41").font(.footnote.weight(.semibold))
+                Spacer()
+                Image(systemName: "wave.3.right")
+                Image(systemName: "wifi")
+                Image(systemName: "battery.100")
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 26)
+            Capsule()
+                .fill(Color.black)
+                .frame(width: 110, height: 30)
+        }
+        .frame(height: 44)
+        .accessibilityHidden(true)
     }
 }
 

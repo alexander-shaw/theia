@@ -8,6 +8,7 @@ struct FallAlertView: View {
         TheiaScreen(
             title: "Fall detected",
             subtitle: "Simulated fall",
+            tone: .alert,
             cardLabel: "Are you okay?",
             headline: "Calling for help in \(model.fallSecondsLeft) seconds",
             detail: "Say or tap I'm okay to cancel.",

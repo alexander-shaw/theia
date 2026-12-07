@@ -8,6 +8,7 @@ struct LocationLostView: View {
         TheiaScreen(
             title: "Location lost",
             subtitle: "To \(model.navDestinationName)",
+            tone: .caution,
             cardLabel: "Please stop walking",
             headline: "Theia cannot find your location.",
             detail: "Stay where you are. Navigation resumes when the beacon signal returns.",

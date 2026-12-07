@@ -9,6 +9,7 @@ struct PhoneHandoffView: View {
         TheiaScreen(
             title: "Opening phone",
             subtitle: "Simulated handoff",
+            tone: .alert,
             cardLabel: "Calling emergency contact",
             headline: "Campus Security (simulated)",
             detail: "No real call is placed. Reason: \(reason). Last known location: \(model.theiaEstimate?.description ?? "unknown").",

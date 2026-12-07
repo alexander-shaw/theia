@@ -41,15 +41,27 @@ struct DestinationListView: View {
         VStack(spacing: 8) {
             ForEach(rooms) { room in
                 let isSelected = room.id == selectedID
-                Button(isSelected ? "\u{2713} \(room.name)" : room.name) {
+                Button(room.name) {
                     selectedID = room.id
                     model.log.record(.user, "Selected \(room.name)")
                     model.say("\(room.name) selected.")
                 }
-                .buttonStyle(TheiaButtonStyle())
+                .buttonStyle(TheiaButtonStyle(
+                    kind: isSelected ? .primary : .secondary,
+                    symbol: isSelected ? "checkmark" : Self.symbol(room.kind)
+                ))
                 .accessibilityLabel("\(room.name), \(Self.kindWord(room.kind))")
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
+        }
+    }
+
+    private static func symbol(_ kind: Location.Kind) -> String {
+        switch kind {
+        case .room: return "door.left.hand.open"
+        case .amenity: return "star.fill"
+        case .entrance: return "door.sliding.right.hand.open"
+        case .junction: return "signpost.right"
         }
     }
 
