@@ -21,6 +21,7 @@ Theia is an iPhone app. On the iPhone Simulator the two views are tabs (**Theia*
 2. Choose the **TheiaDemo** scheme and an iPhone simulator (for example "iPhone 16"), then press **Cmd+R**.
 3. Switch between the **Theia** and **Presenter** tabs at the bottom of the screen.
 4. Make sure **I/O > Keyboard > Connect Hardware Keyboard** is on in the Simulator, so the Mac's arrow keys reach the app.
+5. **Arrow keys** walk the simulated person one cell at a time. If they stop responding after tapping a button, press **Enable keyboard** in the presenter controls. The on-screen arrow pad does the same thing.
 
 Run the tests with **Cmd+U**. Every pull request that touches this folder is also built and tested on a GitHub macOS runner (`.github/workflows/theia-demo.yml`).
 
@@ -44,7 +45,7 @@ TheiaDemo/
 | 1 | Project skeleton, Theia and Presenter tabs, Theia screen template and Home screen, event log, CI | Done |
 | 2 | Building graph model and floor plan data | Done |
 | 3 | Presenter floor plan | Done |
-| 4 | Simulator and arrow-key walking | Planned |
+| 4 | Simulator, arrow-key walking, auto-walk controls | Done |
 | 5 | Beacons, location estimate, event log wiring | Planned |
 | 6 | Routing and instructions | Planned |
 | 7 | Spoken navigation and arrival | Planned |
