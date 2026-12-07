@@ -9,6 +9,7 @@ final class NavigationSession {
         case navigating(destinationID: String)
         case arrived(destinationID: String)
         case failed(String)
+        case locationLost(destinationID: String)
     }
 
     enum Output: Equatable {
@@ -17,6 +18,8 @@ final class NavigationSession {
     }
 
     static let waitingText = "Finding your current location. Please wait and stay where you are."
+    static let lostText = "Location lost. Please stop walking. I will tell you when your location is found."
+    static let searchingText = "Searching for your location. Please stay where you are."
     static let idleText = "Where do you want to go? Speak a room name, or browse the room list."
 
     let building: Building
@@ -62,19 +65,33 @@ final class NavigationSession {
         case .findingLocation(let destinationID):
             return plan(from: estimate.point, destinationID: destinationID, isReplan: false)
         case .navigating(let destinationID):
-            if estimate.locationID == destinationID
-                || estimate.point == building.location(destinationID)?.point {
-                return arrive(destinationID)
-            }
-            return plan(
-                from: estimate.point,
-                destinationID: destinationID,
-                isReplan: true,
-                nearLocationID: estimate.locationID
-            )
+            return advance(destinationID, estimate, isReplan: true)
+        case .locationLost(let destinationID):
+            return resume(destinationID, estimate)
         case .idle, .arrived, .failed:
             return []
         }
+    }
+
+    /// Call when the beacon signal is lost (FR-05): navigation pauses and the person is told to stop.
+    func signalLost() -> [Output] {
+        switch state {
+        case .navigating(let destinationID), .findingLocation(let destinationID):
+            state = .locationLost(destinationID: destinationID)
+            return [.log("Navigation paused: location lost"), .speak(Self.lostText)]
+        case .idle, .arrived, .failed, .locationLost:
+            return []
+        }
+    }
+
+    /// Call when the beacon signal returns without a new location update.
+    func signalRestored(estimate: LocationEstimate?, hasValidLocation: Bool) -> [Output] {
+        guard case .locationLost(let destinationID) = state else { return [] }
+        if hasValidLocation, let estimate {
+            return resume(destinationID, estimate)
+        }
+        state = .findingLocation(destinationID: destinationID)
+        return [.speak(Self.waitingText)]
     }
 
     func repeatInstruction() -> [Output] {
@@ -88,6 +105,8 @@ final class NavigationSession {
             return [.speak(Self.waitingText)]
         case .failed(let message):
             return [.speak("\(message). Choose another destination.")]
+        case .locationLost:
+            return [.speak(Self.lostText)]
         case .idle:
             return [.speak(Self.idleText)]
         }
@@ -115,6 +134,30 @@ final class NavigationSession {
         currentInstruction = nil
         activeObstacle = nil
         plannedText = nil
+    }
+
+    /// Handles an estimate while navigating: arrival check, otherwise (re)plan from the estimate.
+    private func advance(_ destinationID: String, _ estimate: LocationEstimate, isReplan: Bool) -> [Output] {
+        if estimate.locationID == destinationID
+            || estimate.point == building.location(destinationID)?.point {
+            return arrive(destinationID)
+        }
+        return plan(
+            from: estimate.point,
+            destinationID: destinationID,
+            isReplan: isReplan,
+            nearLocationID: estimate.locationID
+        )
+    }
+
+    private func resume(_ destinationID: String, _ estimate: LocationEstimate) -> [Output] {
+        state = .navigating(destinationID: destinationID)
+        plannedText = nil
+        let prefix: [Output] = [
+            .log("Location restored, navigation resumed"),
+            .speak("Location found. Resuming navigation."),
+        ]
+        return prefix + advance(destinationID, estimate, isReplan: true)
     }
 
     private func name(of id: String) -> String {

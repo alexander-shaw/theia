@@ -129,4 +129,14 @@ final class DemoModelTests: XCTestCase {
         XCTAssertEqual(model.page, .home)
         XCTAssertEqual(model.lastSpoken, "Cancelled.")
     }
+
+    func testSignalLossPausesAndRestoreResumesNavigation() throws {
+        let model = try makeModel()
+        model.startNavigation(to: "room303")
+        model.setSignal(available: false)
+        XCTAssertEqual(model.navState, .locationLost(destinationID: "room303"))
+        XCTAssertEqual(model.lastSpoken, NavigationSession.lostText)
+        model.setSignal(available: true)
+        XCTAssertEqual(model.navState, .navigating(destinationID: "room303"))
+    }
 }

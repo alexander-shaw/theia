@@ -147,4 +147,64 @@ final class NavigationSessionTests: XCTestCase {
         _ = session.start(destinationID: "room310", estimate: cross, hasValidLocation: true)
         XCTAssertTrue(session.locationChanged(pillarW).contains(.speak(pillarText)))
     }
+
+    // MARK: Signal loss
+
+    func testSignalLostWhileNavigatingPauses() throws {
+        let session = try makeSession()
+        _ = session.start(destinationID: "room303", estimate: entrance, hasValidLocation: true)
+        let outputs = session.signalLost()
+        XCTAssertEqual(session.state, .locationLost(destinationID: "room303"))
+        XCTAssertTrue(outputs.contains(.speak(NavigationSession.lostText)))
+        XCTAssertNotNil(session.currentInstruction)
+    }
+
+    func testRepeatWhileLostSpeaksLostText() throws {
+        let session = try makeSession()
+        _ = session.start(destinationID: "room303", estimate: entrance, hasValidLocation: true)
+        _ = session.signalLost()
+        XCTAssertEqual(session.repeatInstruction(), [.speak(NavigationSession.lostText)])
+    }
+
+    func testSignalRestoredResumesNavigation() throws {
+        let session = try makeSession()
+        _ = session.start(destinationID: "room303", estimate: entrance, hasValidLocation: true)
+        _ = session.signalLost()
+        let outputs = session.signalRestored(estimate: cross, hasValidLocation: true)
+        XCTAssertEqual(session.state, .navigating(destinationID: "room303"))
+        XCTAssertEqual(outputs.first, .log("Location restored, navigation resumed"))
+        XCTAssertEqual(outputs.dropFirst().first, .speak("Location found. Resuming navigation."))
+        XCTAssertEqual(outputs.last, .speak("Walk 6 steps. You will arrive at Room 303."))
+    }
+
+    func testSignalRestoredWithoutValidLocationFindsLocation() throws {
+        let session = try makeSession()
+        _ = session.start(destinationID: "room303", estimate: entrance, hasValidLocation: true)
+        _ = session.signalLost()
+        _ = session.signalRestored(estimate: nil, hasValidLocation: false)
+        XCTAssertEqual(session.state, .findingLocation(destinationID: "room303"))
+    }
+
+    func testLocationChangedWhileLostArrivesAtDestination() throws {
+        let session = try makeSession()
+        _ = session.start(destinationID: "room303", estimate: entrance, hasValidLocation: true)
+        _ = session.signalLost()
+        let outputs = session.locationChanged(room303)
+        XCTAssertEqual(session.state, .arrived(destinationID: "room303"))
+        XCTAssertTrue(outputs.contains(.speak("You have arrived at Room 303.")))
+    }
+
+    func testSignalLostWhileIdleDoesNothing() throws {
+        let session = try makeSession()
+        XCTAssertEqual(session.signalLost(), [])
+        XCTAssertEqual(session.state, .idle)
+    }
+
+    func testStopFromLostReturnsToIdle() throws {
+        let session = try makeSession()
+        _ = session.start(destinationID: "room303", estimate: entrance, hasValidLocation: true)
+        _ = session.signalLost()
+        XCTAssertEqual(session.stop(), [.speak("Navigation stopped.")])
+        XCTAssertEqual(session.state, .idle)
+    }
 }
