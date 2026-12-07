@@ -1,0 +1,17 @@
+# Theia Demo: assumptions and limitations
+
+This prototype demonstrates requirements logic, not verified real-world capability (NFR-08).
+
+## Simulation assumptions
+
+- **Building**: one small predefined floor, modelled as a graph of locations. No multi-floor navigation (still pending in the WRS).
+- **Person**: the presenter moves a simulated person with the Mac arrow keys or the simulation controls. Theia never reads that true position directly.
+- **Beacons**: simulated. Theia only receives beacon identifiers produced by the simulation and estimates its location from them.
+- **Obstacles**: only known, static obstacles recorded in the building data. No detection of unexpected or moving objects.
+- **Falls**: triggered manually by the presenter. No real fall detection.
+- **Emergency calls**: no calls are placed (NFR-05). The iOS Simulator has no Phone app, so the handoff is shown as a mock Phone screen.
+- **Processing**: everything runs on-device; no location data leaves the app (NFR-04).
+
+## Known limitations
+
+To be completed as checkpoints land.

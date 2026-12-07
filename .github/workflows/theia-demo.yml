@@ -1,0 +1,66 @@
+name: TheiaDemo build and test
+
+on:
+  pull_request:
+    paths:
+      - "TheiaDemo/**"
+      - ".github/workflows/theia-demo.yml"
+  push:
+    branches: [main]
+    paths:
+      - "TheiaDemo/**"
+      - ".github/workflows/theia-demo.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: theia-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Pick an iPhone simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          ios = sorted((k for k in data if "iOS" in k), reverse=True)
+          for runtime in ios:
+              for d in data[runtime]:
+                  if d["name"].startswith("iPhone"):
+                      print(d["udid"]); sys.exit(0)
+          sys.exit("No iPhone simulator found")
+          ')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "Using simulator $UDID"
+
+      - name: Build and run tests
+        working-directory: TheiaDemo
+        run: |
+          status=0
+          xcodebuild test \
+            -project TheiaDemo.xcodeproj \
+            -scheme TheiaDemo \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO > xcodebuild.txt 2>&1 || status=$?
+          grep -E "error:|warning: |Test Case .*(passed|failed)|Executed|\*\* " xcodebuild.txt || true
+          exit $status
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: theia-demo-test-results
+          path: |
+            TheiaDemo/TestResults.xcresult
+            TheiaDemo/xcodebuild.txt
+          if-no-files-found: ignore
