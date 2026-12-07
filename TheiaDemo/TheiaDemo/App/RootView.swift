@@ -31,7 +31,10 @@ struct RootView: View {
             }
         }
         .background(
-            KeyCaptureView { direction in model.simulator.move(direction) }
+            KeyCaptureView(
+                onArrow: { direction in model.simulator.move(direction) },
+                onFall: { model.simulateFall() }
+            )
                 .frame(width: 1, height: 1)
         )
     }
@@ -64,6 +67,27 @@ struct TheiaAppView: View {
 
     @ViewBuilder
     private var screen: some View {
+        if let emergency = model.emergency {
+            emergencyScreen(emergency)
+        } else {
+            navigationScreen
+        }
+    }
+
+    @ViewBuilder
+    private func emergencyScreen(_ emergency: EmergencyScreen) -> some View {
+        switch emergency {
+        case .help:
+            EmergencyHelpView()
+        case .fallAlert:
+            FallAlertView()
+        case .phone(let reason):
+            PhoneHandoffView(reason: reason)
+        }
+    }
+
+    @ViewBuilder
+    private var navigationScreen: some View {
         switch model.navState {
         case .idle:
             idlePage

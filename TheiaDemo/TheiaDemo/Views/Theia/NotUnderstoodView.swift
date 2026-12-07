@@ -24,7 +24,7 @@ struct NotUnderstoodView: View {
                 model.log.record(.user, "Repeat pressed")
                 model.say("I didn't catch that. Please try again, or browse the room list.")
             },
-            onEmergency: { model.log.record(.user, "Emergency help pressed") }
+            onEmergency: { model.openEmergencyHelp() }
         )
     }
 }

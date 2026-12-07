@@ -25,7 +25,7 @@ struct ConfirmDestinationView: View {
                 model.log.record(.user, "Repeat pressed")
                 model.say("You said \(roomName). Is this the room you want?")
             },
-            onEmergency: { model.log.record(.user, "Emergency help pressed") }
+            onEmergency: { model.openEmergencyHelp() }
         )
     }
 }

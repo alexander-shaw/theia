@@ -9,6 +9,13 @@ enum TheiaPage: Equatable {
     case notUnderstood(String)
 }
 
+/// A full-screen emergency screen that takes precedence over navigation and the normal pages.
+enum EmergencyScreen: Equatable {
+    case help
+    case fallAlert
+    case phone(reason: String)
+}
+
 /// Shared state for the whole demo: the building data, the presenter event log, the walking simulator,
 /// the simulated beacons and Theia's location estimate.
 ///
@@ -24,6 +31,8 @@ final class DemoModel: ObservableObject {
     let speaker: Speaker
     let navigation: NavigationSession
     let matcher: DestinationMatcher
+    let fallAlert = FallAlert()
+    private var fallTimer: Timer?
 
     @Published private(set) var theiaEstimate: LocationEstimate?
     @Published private(set) var theiaStatus: LocationEstimator.Status = .unknown
@@ -34,6 +43,8 @@ final class DemoModel: ObservableObject {
     @Published private(set) var navInstruction: String?
     @Published private(set) var navRouteCells: [GridPoint] = []
     @Published private(set) var navObstacle: Obstacle?
+    @Published private(set) var emergency: EmergencyScreen?
+    @Published private(set) var fallSecondsLeft: Int = FallAlert.duration
 
     init(building: Building, log: EventLog = EventLog(), speaker: Speaker = RecordingSpeaker()) {
         self.building = building
@@ -158,6 +169,90 @@ final class DemoModel: ObservableObject {
         log.record(.user, "Find location pressed")
         say(NavigationSession.searchingText)
         handleStep(simulator.position)
+    }
+
+    // MARK: Emergency help and fall alert
+
+    func openEmergencyHelp() {
+        log.record(.user, "Emergency help pressed")
+        emergency = .help
+        say("Emergency help. Call for help, or go back.")
+    }
+
+    func callForHelp() {
+        log.record(.user, "Call for help pressed")
+        var reason = "Call for help pressed"
+        if case .counting = fallAlert.state {
+            perform(fallAlert.callNow())
+            if case .escalated(let fallReason) = fallAlert.state { reason = fallReason }
+        } else {
+            perform([
+                .log("Emergency handoff: Call for help pressed"),
+                .speak("Opening the phone to call for help."),
+            ])
+        }
+        stopFallTimer()
+        emergency = .phone(reason: reason)
+    }
+
+    func closeEmergency() {
+        if case .phone = emergency {
+            log.record(.user, "End call (simulated)")
+        } else {
+            log.record(.user, "Back pressed")
+        }
+        stopFallTimer()
+        fallAlert.reset()
+        emergency = nil
+    }
+
+    /// Presenter trigger: there is no real fall detection (see ASSUMPTIONS.md).
+    func simulateFall() {
+        log.record(.system, "Fall simulated by presenter")
+        if simulator.isAutoWalking { simulator.pause() }
+        let outputs = fallAlert.trigger()
+        guard !outputs.isEmpty else { return }
+        perform(outputs)
+        fallSecondsLeft = FallAlert.duration
+        emergency = .fallAlert
+        fallTimer?.invalidate()
+        fallTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] firedTimer in
+            guard let self else {
+                firedTimer.invalidate()
+                return
+            }
+            Task { @MainActor in
+                self.advanceFallCountdown()
+            }
+        }
+    }
+
+    /// One second of the fall countdown. Tests call this directly instead of waiting on the timer.
+    func advanceFallCountdown() {
+        perform(fallAlert.tick())
+        switch fallAlert.state {
+        case .counting(let remaining):
+            fallSecondsLeft = remaining
+        case .escalated(let reason):
+            fallSecondsLeft = 0
+            stopFallTimer()
+            emergency = .phone(reason: reason)
+        case .idle, .cancelled:
+            break
+        }
+    }
+
+    func imOkay() {
+        log.record(.user, "I'm okay pressed")
+        perform(fallAlert.imOkay())
+        stopFallTimer()
+        fallAlert.reset()
+        emergency = nil
+    }
+
+    private func stopFallTimer() {
+        fallTimer?.invalidate()
+        fallTimer = nil
     }
 
     /// Speaks a line for screens that only announce something.

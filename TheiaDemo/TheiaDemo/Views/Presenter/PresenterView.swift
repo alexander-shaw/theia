@@ -82,6 +82,10 @@ struct SignalControlsView: View {
             }
             .buttonStyle(.bordered)
             .font(.callout)
+            Button("Simulate fall (F)") { model.simulateFall() }
+                .accessibilityLabel("Simulate fall")
+                .buttonStyle(.bordered)
+                .font(.callout)
         }
     }
 }
