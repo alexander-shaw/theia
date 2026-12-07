@@ -26,6 +26,11 @@ final class NavigationSession {
     private(set) var state: State = .idle
     private(set) var currentInstruction: RouteInstruction?
     private(set) var route: Route?
+    /// The known obstacle currently being guided around, if any.
+    private(set) var activeObstacle: Obstacle?
+    private var announcedObstacleIDs: Set<String> = []
+    /// The first instruction of the last plan; used to avoid repeating the same spoken line.
+    private var plannedText: String?
 
     init(building: Building) {
         self.building = building
@@ -40,6 +45,7 @@ final class NavigationSession {
 
     func start(destinationID: String, estimate: LocationEstimate?, hasValidLocation: Bool) -> [Output] {
         clearRoute()
+        announcedObstacleIDs = []
         guard building.location(destinationID) != nil else {
             return fail("Unknown destination")
         }
@@ -60,7 +66,12 @@ final class NavigationSession {
                 || estimate.point == building.location(destinationID)?.point {
                 return arrive(destinationID)
             }
-            return plan(from: estimate.point, destinationID: destinationID, isReplan: true)
+            return plan(
+                from: estimate.point,
+                destinationID: destinationID,
+                isReplan: true,
+                nearLocationID: estimate.locationID
+            )
         case .idle, .arrived, .failed:
             return []
         }
@@ -85,6 +96,7 @@ final class NavigationSession {
     func stop() -> [Output] {
         if state == .idle { return [] }
         clearRoute()
+        announcedObstacleIDs = []
         state = .idle
         return [.speak("Navigation stopped.")]
     }
@@ -92,6 +104,7 @@ final class NavigationSession {
     /// Returns to idle without speaking (used after arrival or failure).
     func reset() {
         clearRoute()
+        announcedObstacleIDs = []
         state = .idle
     }
 
@@ -100,6 +113,8 @@ final class NavigationSession {
     private func clearRoute() {
         route = nil
         currentInstruction = nil
+        activeObstacle = nil
+        plannedText = nil
     }
 
     private func name(of id: String) -> String {
@@ -122,17 +137,48 @@ final class NavigationSession {
         return [.log("Navigation failed: \(message)"), .speak("\(message). Choose another destination.")]
     }
 
-    private func plan(from point: GridPoint, destinationID: String, isReplan: Bool) -> [Output] {
+    /// The unannounced obstacle near this location that the route passes right beside, if any.
+    private func obstacleToAnnounce(near locationID: String?, route: Route) -> Obstacle? {
+        guard let locationID else { return nil }
+        return building.obstacles.first { obstacle in
+            obstacle.nearLocationID == locationID
+                && !announcedObstacleIDs.contains(obstacle.id)
+                && route.cells.contains { $0.manhattan(to: obstacle.point) == 1 }
+        }
+    }
+
+    private func plan(
+        from point: GridPoint,
+        destinationID: String,
+        isReplan: Bool,
+        nearLocationID: String? = nil
+    ) -> [Output] {
         switch planner.plan(from: point, to: destinationID) {
         case .route(let newRoute):
             let list = generator.instructions(for: newRoute)
             guard let first = list.first else { return arrive(destinationID) }
-            if isReplan, first.text == currentInstruction?.text {
+            if isReplan, first.text == plannedText {
                 route = newRoute
                 return []
             }
             state = .navigating(destinationID: destinationID)
             route = newRoute
+            plannedText = first.text
+            if let obstacle = obstacleToAnnounce(near: nearLocationID, route: newRoute) {
+                announcedObstacleIDs.insert(obstacle.id)
+                activeObstacle = obstacle
+                let text = (first.turn == .left || first.turn == .right)
+                    ? "\(obstacle.guidance) Then turn \(first.turn.rawValue)."
+                    : obstacle.guidance
+                currentInstruction = RouteInstruction(
+                    steps: first.steps,
+                    turn: first.turn,
+                    decisionPoint: first.decisionPoint,
+                    text: text
+                )
+                return [.log("Obstacle ahead: \(obstacle.name) (simulated)"), .speak(text)]
+            }
+            activeObstacle = nil
             currentInstruction = first
             var outputs: [Output] = []
             if !isReplan {

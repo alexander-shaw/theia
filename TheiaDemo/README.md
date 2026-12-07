@@ -50,8 +50,8 @@ TheiaDemo/
 | 6 | Routing and instructions | Done |
 | 7 | Spoken navigation and arrival | Done |
 | 8 | Home and Destination screens | Done |
-| 9 | Voice destination and recovery | Planned |
-| 10 | Obstacle guidance | Planned |
+| 9 | Voice destination and recovery | Done |
+| 10 | Obstacle guidance | Done |
 | 11 | Signal loss and recovery | Planned |
 | 12 | Emergency help and fall alert | Planned |
 | 13 | Accessibility pass | Planned |

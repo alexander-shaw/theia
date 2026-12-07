@@ -70,7 +70,11 @@ struct TheiaAppView: View {
         case .findingLocation:
             FindingLocationView()
         case .navigating:
-            TheiaNavigationView()
+            if model.navObstacle != nil {
+                ObstacleView()
+            } else {
+                TheiaNavigationView()
+            }
         case .arrived:
             ArrivalView()
         case .failed:
