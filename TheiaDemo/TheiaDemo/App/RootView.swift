@@ -79,6 +79,8 @@ struct TheiaAppView: View {
             ArrivalView()
         case .failed:
             NavigationFailedView()
+        case .locationLost:
+            LocationLostView()
         }
     }
 }

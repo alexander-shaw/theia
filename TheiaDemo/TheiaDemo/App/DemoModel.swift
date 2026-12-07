@@ -153,6 +153,13 @@ final class DemoModel: ObservableObject {
         perform(navigation.repeatInstruction())
     }
 
+    /// Asks Theia to look for a location again after signal loss. Re-reads the beacons (simulation glue).
+    func findLocation() {
+        log.record(.user, "Find location pressed")
+        say(NavigationSession.searchingText)
+        handleStep(simulator.position)
+    }
+
     /// Speaks a line for screens that only announce something.
     func say(_ text: String) {
         perform([.speak(text)])
@@ -182,7 +189,7 @@ final class DemoModel: ObservableObject {
     /// The destination of the current navigation, if there is one.
     var navDestinationID: String? {
         switch navState {
-        case .findingLocation(let id), .navigating(let id), .arrived(let id):
+        case .findingLocation(let id), .navigating(let id), .arrived(let id), .locationLost(let id):
             return id
         case .idle, .failed:
             return nil
@@ -218,8 +225,17 @@ final class DemoModel: ObservableObject {
             log.record(.location, "Unknown beacon \(id) ignored. Location unchanged.")
         case .signalLost:
             log.record(.location, "Location unavailable")
+            perform(navigation.signalLost())
+            if simulator.isAutoWalking {
+                simulator.pause()
+                log.record(.system, "Simulated person stops walking")
+            }
         case .signalRestored:
             log.record(.location, "Location signal restored")
+            perform(navigation.signalRestored(
+                estimate: estimator.estimate,
+                hasValidLocation: estimator.hasValidLocation
+            ))
         case .betweenBeacons:
             log.record(.location, "Between beacons; keeping last location")
         case .unchanged:
