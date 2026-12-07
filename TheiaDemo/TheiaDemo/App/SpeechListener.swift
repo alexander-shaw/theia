@@ -9,6 +9,14 @@ final class SpeechListener: ObservableObject {
     @Published private(set) var isListening: Bool = false
     @Published private(set) var problem: String?
 
+    /// Words that are likely to be said (room names), to help recognition.
+    var hints: [String] = []
+    /// Called with the transcript when the person stops talking, so they do not have to press Done.
+    var onFinished: ((String) -> Void)?
+    /// Seconds of silence after speech that end listening.
+    static let silenceTimeout: Double = 1.4
+    private var silenceTask: Task<Void, Never>?
+
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
     private let audioEngine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
@@ -47,9 +55,18 @@ final class SpeechListener: ObservableObject {
 
     /// Ends listening and returns what was heard so far.
     func stop() -> String {
+        silenceTask?.cancel()
+        silenceTask = nil
         endAudio()
         isListening = false
         return transcript
+    }
+
+    private func finishAutomatically() {
+        guard isListening else { return }
+        let text = stop()
+        guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        onFinished?(text)
     }
 
     private func beginRecognition() {
@@ -70,6 +87,7 @@ final class SpeechListener: ObservableObject {
             }
             let newRequest = SFSpeechAudioBufferRecognitionRequest()
             newRequest.shouldReportPartialResults = true
+            newRequest.contextualStrings = hints
             input.installTap(onBus: 0, bufferSize: 1024, format: format) { @Sendable buffer, _ in
                 newRequest.append(buffer)
             }
@@ -90,8 +108,20 @@ final class SpeechListener: ObservableObject {
     }
 
     private func recognitionUpdate(text: String?, finished: Bool) {
-        if let text { transcript = text }
-        if finished { isListening = false }
+        guard isListening else { return }
+        if let text, text != transcript {
+            transcript = text
+            silenceTask?.cancel()
+            silenceTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(Self.silenceTimeout * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                self?.finishAutomatically()
+            }
+        }
+        if finished {
+            finishAutomatically()
+            isListening = false
+        }
     }
 
     private func endAudio() {
@@ -106,5 +136,6 @@ final class SpeechListener: ObservableObject {
         task?.cancel()
         request = nil
         task = nil
+        SystemSpeaker.configurePlayback()
     }
 }

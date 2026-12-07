@@ -3,6 +3,8 @@ import SwiftUI
 /// Navigation screen (WRS 4.1.4): the current direction, read aloud.
 struct TheiaNavigationView: View {
     @EnvironmentObject private var model: DemoModel
+    @StateObject private var listener = SpeechListener()
+    @State private var listening = false
 
     private var subtitle: String {
         let near = model.theiaEstimate?.description ?? "unknown"
@@ -16,14 +18,85 @@ struct TheiaNavigationView: View {
             cardLabel: "Next direction",
             headline: model.navInstruction ?? "",
             detail: "Directions are read aloud.",
-            cardContent: model.navProgress.map { AnyView(TurnProgressView(progress: $0)) },
+            cardContent: AnyView(cardContent),
             actions: [
-                TheiaAction(title: "Stop navigation") { model.stopNavigation() },
+                TheiaAction(title: listening ? "Done speaking" : "Voice command") { toggleListening() },
+                TheiaAction(title: "Stop navigation") {
+                    stopListening()
+                    model.stopNavigation()
+                },
             ],
-            audio: .speaking(hint: "Say a button name."),
+            audio: listening
+                ? .listening(hint: "Say where am I, repeat, stop, or emergency.")
+                : .speaking(hint: "Press Voice command and say where am I, repeat, stop, or emergency."),
             onRepeat: { model.repeatInstruction() },
             onEmergency: { model.openEmergencyHelp() }
         )
+        .onDisappear { stopListening() }
+    }
+
+    @ViewBuilder
+    private var cardContent: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let progress = model.navProgress {
+                TurnProgressView(progress: progress)
+            }
+            if listening {
+                VoiceCommandPanel(listener: listener) { phrase in finish(with: phrase) }
+            }
+        }
+    }
+
+    private func toggleListening() {
+        if listening {
+            finish(with: listener.stop())
+            return
+        }
+        model.log.record(.user, "Voice command pressed")
+        model.speaker.stopSpeaking()
+        listener.hints = ["where am I", "repeat", "stop", "emergency"] + model.building.destinations.map(\.name)
+        listener.onFinished = { text in
+            listening = false
+            model.handleNavigationVoice(text)
+        }
+        listener.start()
+        listening = true
+    }
+
+    private func finish(with text: String) {
+        if listener.isListening { _ = listener.stop() }
+        listening = false
+        model.handleNavigationVoice(text)
+        NotificationCenter.default.post(name: .theiaRefocusKeyboard, object: nil)
+    }
+
+    private func stopListening() {
+        guard listening else { return }
+        _ = listener.stop()
+        listening = false
+    }
+}
+
+/// Transcript while listening for a navigation voice command, with simulated voice buttons as a fallback.
+struct VoiceCommandPanel: View {
+    @ObservedObject var listener: SpeechListener
+    let onPhrase: (String) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(listener.transcript.isEmpty ? "Listening..." : listener.transcript, systemImage: "mic.fill")
+                .font(.title3.weight(.semibold))
+            if let problem = listener.problem {
+                Text(problem).font(.callout)
+            }
+            Text("Simulated voice").font(.subheadline.weight(.semibold))
+            HStack(spacing: 8) {
+                ForEach(["where am I", "repeat", "stop"], id: \.self) { phrase in
+                    Button("Say \"\(phrase)\"") { onPhrase(phrase) }
+                        .buttonStyle(TheiaButtonStyle())
+                }
+            }
+        }
     }
 }
 

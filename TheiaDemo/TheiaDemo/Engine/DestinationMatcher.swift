@@ -1,7 +1,7 @@
 import Foundation
 
 enum VoiceCommand: Equatable {
-    case repeatLast, stop, emergency
+    case repeatLast, stop, emergency, whereAmI
 }
 
 enum MatchResult: Equatable {
@@ -37,6 +37,7 @@ struct DestinationMatcher {
             return .ambiguous(bestIDs.sorted())
         }
 
+        if containsAny(text, ["where am i", "where are we", "where am"]) { return .command(.whereAmI) }
         if containsAny(text, ["repeat", "say again"]) { return .command(.repeatLast) }
         if containsAny(text, ["stop", "cancel"]) { return .command(.stop) }
         if containsAny(text, ["emergency", "help me"]) { return .command(.emergency) }

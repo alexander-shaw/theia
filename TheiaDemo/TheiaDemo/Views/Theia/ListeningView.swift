@@ -29,7 +29,15 @@ struct ListeningView: View {
             onRepeat: { model.say("Say a room name, for example Room 303.") },
             onEmergency: { model.openEmergencyHelp() }
         )
-        .onAppear { listener.start() }
+        .onAppear {
+            listener.hints = model.building.destinations.map(\.name)
+            // Stops by itself when the person stops talking.
+            listener.onFinished = { [weak model] text in
+                model?.handleSpokenText(text)
+                NotificationCenter.default.post(name: .theiaRefocusKeyboard, object: nil)
+            }
+            listener.start()
+        }
         .onDisappear { _ = listener.stop() }
     }
 
@@ -39,6 +47,9 @@ struct ListeningView: View {
                 .font(.title2.weight(.semibold))
             if let problem = listener.problem {
                 Text(problem).font(.callout)
+            } else if listener.isListening {
+                Label("Microphone on. Stop talking to finish.", systemImage: "mic.fill")
+                    .font(.callout)
             }
             TextField("Type what you would say (simulated voice)", text: $typedText)
                 .textFieldStyle(.roundedBorder)
