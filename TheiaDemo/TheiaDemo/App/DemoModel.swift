@@ -300,6 +300,9 @@ final class DemoModel: ObservableObject {
         case .command(.emergency):
             log.record(.user, "Emergency requested by voice")
             page = .home
+        case .command(.whereAmI):
+            page = .home
+            sayWhereAmI()
         case .ambiguous(let ids):
             let names = ids.map { building.location($0)?.name ?? $0 }
             page = .notUnderstood(heard)
@@ -308,6 +311,43 @@ final class DemoModel: ObservableObject {
             page = .notUnderstood(heard)
             say("I didn't catch that. Please try again, or browse the room list.")
         }
+    }
+
+    /// Voice commands while navigating, from the Mac microphone or simulated voice buttons.
+    func handleNavigationVoice(_ text: String) {
+        let heard = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        log.record(.user, heard.isEmpty ? "Heard nothing" : "Voice command: \"\(heard)\"")
+        switch matcher.match(heard) {
+        case .command(.repeatLast):
+            repeatInstruction()
+        case .command(.stop):
+            stopNavigation()
+        case .command(.emergency):
+            openEmergencyHelp()
+        case .command(.whereAmI):
+            sayWhereAmI()
+        case .destination(let id):
+            let name = building.location(id)?.name ?? id
+            say("Changing destination to \(name).")
+            startNavigation(to: id)
+        case .ambiguous, .noMatch:
+            say("Say where am I, repeat, stop, or emergency.")
+        }
+    }
+
+    /// Tells the person where Theia thinks they are, and the next direction when navigating.
+    func sayWhereAmI() {
+        let place = theiaEstimate?.description ?? "an unknown place"
+        var text = theiaStatus == .lost ? "Your location is not known right now." : "You are near \(place)."
+        if navState.isNavigating, let instruction = navInstruction {
+            if let progress = navProgress, progress.turn == .left || progress.turn == .right, progress.stepsToTurn > 0 {
+                let steps = progress.stepsToTurn == 1 ? "1 step" : "\(progress.stepsToTurn) steps"
+                text += " Turn \(progress.turn.rawValue) in \(steps)."
+            } else {
+                text += " \(instruction)"
+            }
+        }
+        say(text)
     }
 
     func confirmDestination(_ id: String) {

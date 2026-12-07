@@ -52,9 +52,12 @@ Before each scenario, open the **Presenter** tab, pick a **Start at** location a
 4. Follow the bypass around the pillar to arrive.
 
 ### Scenario 4: voice destination (Laura)
-1. Home: **Speak destination**. Say "Room 303". If the Simulator has no microphone, type it, or tap a **Say ...** button (simulated voice).
+1. Home: **Speak destination**. Say "Room 303" into the Mac's microphone; listening stops by itself when you stop talking. The first time, macOS asks to let the Simulator use the microphone: choose **Allow**. Without a microphone, type it, or tap a **Say ...** button (simulated voice).
 2. Theia asks "You said Room 303. Is this the room you want?" Choose **Start navigation**, or **Try again**.
 3. Say or tap "pizza" to show recovery: "I didn't catch that", with **Try again** or **Browse rooms**.
+4. During navigation, press **Voice command** and say "where am I" (Theia answers with its location and the steps to the next turn), "repeat", "stop", "emergency", or another room name to change destination.
+
+Spoken directions use the best installed US English voice. For a more natural voice, download an Enhanced or Premium voice inside the Simulator: Settings app > Accessibility > Spoken Content > Voices > English, then relaunch Theia.
 
 ### Live signal processing (what Theia computes)
 The presenter's **Live signal processing** panel shows Theia's positioning pipeline running five times a second:
@@ -128,3 +131,4 @@ TheiaDemo/
 | 16 | Simulated radio model and Theia's positioning pipeline (Kalman filter, trilateration, map matching) | Done |
 | 17 | Live scanning at 5 Hz wired into the app, processing dashboard and floor plan overlay | Done |
 | 18 | Live turn-by-turn: step countdown, turn warnings, off-route detection and automatic rerouting | Done |
+| 19 | Speech: better voice and audio session, hands-free listening, voice commands during navigation | Done |
