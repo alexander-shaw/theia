@@ -33,6 +33,7 @@ final class DemoModel: ObservableObject {
     @Published private(set) var lastSpoken: String = ""
     @Published private(set) var navInstruction: String?
     @Published private(set) var navRouteCells: [GridPoint] = []
+    @Published private(set) var navObstacle: Obstacle?
 
     init(building: Building, log: EventLog = EventLog(), speaker: Speaker = RecordingSpeaker()) {
         self.building = building
@@ -175,6 +176,7 @@ final class DemoModel: ObservableObject {
         navState = navigation.state
         navInstruction = navigation.currentInstruction?.text
         navRouteCells = navigation.remainingCells
+        navObstacle = navigation.activeObstacle
     }
 
     /// The destination of the current navigation, if there is one.

@@ -9,6 +9,8 @@ This prototype demonstrates requirements logic, not verified real-world capabili
 - **Beacons**: simulated. Theia only receives beacon identifiers produced by the simulation and estimates its location from them.
 - **Beacon range**: each beacon covers a fixed radius (Manhattan distance on the grid); real signal strength, noise and interference are not modelled. A reading is delivered on every step, and gaps between beacons keep the last known location rather than counting as signal loss.
 - **Obstacles**: only known, static obstacles recorded in the building data. No detection of unexpected or moving objects.
+- **Obstacle guidance**: obstacles are known in advance from the building map (no live obstacle detection). Guidance is given only when approaching the pillar from the west.
+- **Voice input**: speech recognition needs a Mac microphone and network in the Simulator, so typed and quick-phrase input are provided as simulated voice.
 - **Falls**: triggered manually by the presenter. No real fall detection.
 - **Emergency calls**: no calls are placed (NFR-05). The iOS Simulator has no Phone app, so the handoff is shown as a mock Phone screen.
 - **Processing**: everything runs on-device; no location data leaves the app (NFR-04).

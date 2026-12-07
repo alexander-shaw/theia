@@ -11,6 +11,10 @@ final class NavigationSessionTests: XCTestCase {
     private let cross = LocationEstimate(beaconID: "B05", point: GridPoint(x: 7, y: 14), locationID: "cross", description: "Hallway Junction")
     private let room303 = LocationEstimate(beaconID: "B09", point: GridPoint(x: 1, y: 14), locationID: "room303", description: "Room 303")
 
+    private let pillarW = LocationEstimate(beaconID: "B10", point: GridPoint(x: 9, y: 14), locationID: "pillar_w", description: "West of pillar")
+    private let pillarEN = LocationEstimate(beaconID: "B12", point: GridPoint(x: 11, y: 12), locationID: "pillar_en", description: "Pillar bypass east")
+    private let pillarText = "Pillar ahead. Take 2 steps to the left. Then turn right."
+
     func testStartSpeaksFirstInstruction() throws {
         let session = try makeSession()
         let outputs = session.start(destinationID: "room303", estimate: entrance, hasValidLocation: true)
@@ -97,5 +101,50 @@ final class NavigationSessionTests: XCTestCase {
         let outputs = session.start(destinationID: "b", estimate: estimate, hasValidLocation: true)
         XCTAssertEqual(session.state, .failed("No route to Room B"))
         XCTAssertTrue(outputs.contains(.speak("No route to Room B. Choose another destination.")))
+    }
+
+    func testObstacleAnnouncedOnceAtPillar() throws {
+        let session = try makeSession()
+        _ = session.start(destinationID: "room310", estimate: cross, hasValidLocation: true)
+        XCTAssertNil(session.activeObstacle)
+        let outputs = session.locationChanged(pillarW)
+        XCTAssertEqual(outputs, [.log("Obstacle ahead: Support pillar (simulated)"), .speak(pillarText)])
+        XCTAssertEqual(session.activeObstacle?.id, "P1")
+        XCTAssertEqual(session.currentInstruction?.text, pillarText)
+        XCTAssertEqual(session.locationChanged(pillarW), [])
+        XCTAssertEqual(session.activeObstacle?.id, "P1")
+    }
+
+    func testObstacleClearsAtBypassCorner() throws {
+        let session = try makeSession()
+        _ = session.start(destinationID: "room310", estimate: cross, hasValidLocation: true)
+        _ = session.locationChanged(pillarW)
+        XCTAssertEqual(session.locationChanged(pillarEN), [.speak("Walk 2 steps. Then turn left.")])
+        XCTAssertNil(session.activeObstacle)
+    }
+
+    func testRepeatWhileObstacleActiveSpeaksGuidance() throws {
+        let session = try makeSession()
+        _ = session.start(destinationID: "room310", estimate: cross, hasValidLocation: true)
+        _ = session.locationChanged(pillarW)
+        XCTAssertEqual(session.repeatInstruction(), [.speak(pillarText)])
+    }
+
+    func testNoObstacleWhenWalkingAwayWest() throws {
+        let session = try makeSession()
+        _ = session.start(destinationID: "room303", estimate: entrance, hasValidLocation: true)
+        let outputs = session.locationChanged(pillarW)
+        XCTAssertNil(session.activeObstacle)
+        XCTAssertFalse(outputs.contains(.log("Obstacle ahead: Support pillar (simulated)")))
+    }
+
+    func testObstacleStateClearsOnStopAndReannouncesNextTrip() throws {
+        let session = try makeSession()
+        _ = session.start(destinationID: "room310", estimate: cross, hasValidLocation: true)
+        _ = session.locationChanged(pillarW)
+        _ = session.stop()
+        XCTAssertNil(session.activeObstacle)
+        _ = session.start(destinationID: "room310", estimate: cross, hasValidLocation: true)
+        XCTAssertTrue(session.locationChanged(pillarW).contains(.speak(pillarText)))
     }
 }

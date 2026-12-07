@@ -58,7 +58,8 @@
     { "id": "B08", "point": { "x": 4, "y": 14 }, "radius": 1, "locationID": null },
     { "id": "B09", "point": { "x": 1, "y": 14 }, "radius": 1, "locationID": "room303" },
     { "id": "B10", "point": { "x": 9, "y": 13 }, "radius": 1, "locationID": "pillar_w" },
-    { "id": "B11", "point": { "x": 13, "y": 14 }, "radius": 1, "locationID": "room310" }
+    { "id": "B11", "point": { "x": 13, "y": 14 }, "radius": 1, "locationID": "room310" },
+    { "id": "B12", "point": { "x": 11, "y": 12 }, "radius": 1, "locationID": "pillar_en" }
   ],
   "obstacles": [
     { "id": "P1", "name": "Support pillar", "point": { "x": 10, "y": 14 }, "nearLocationID": "pillar_w", "guidance": "Pillar ahead. Take 2 steps to the left." }
