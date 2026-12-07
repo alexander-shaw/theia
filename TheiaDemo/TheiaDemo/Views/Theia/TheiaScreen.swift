@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Whether Theia is currently listening for speech or speaking.
 enum AudioStatus: Equatable {
@@ -84,7 +85,7 @@ struct TheiaScreen: View {
                         Button(action.title, action: action.perform)
                             .buttonStyle(TheiaButtonStyle())
                             .disabled(!action.isEnabled)
-                            .opacity(action.isEnabled ? 1 : 0.45)
+                            .opacity(action.isEnabled ? 1 : 0.6)
                     }
                 }
 
@@ -101,13 +102,23 @@ struct TheiaScreen: View {
                     Button("Repeat", action: onRepeat)
                         .buttonStyle(TheiaButtonStyle())
                         .frame(maxWidth: 120)
+                        .accessibilityHint("Repeats the current instruction aloud.")
                     Button("Emergency help", action: onEmergency)
                         .buttonStyle(TheiaButtonStyle())
+                        .accessibilityHint("Opens emergency help. No real call is placed in this prototype.")
                 }
+
+                // NFR-08: always tell people this is a prototype with simulated capabilities.
+                Text("Prototype: location, obstacles, falls and calls are simulated.")
+                    .font(.footnote)
             }
             .padding(20)
             .foregroundStyle(TheiaTheme.ink)
         }
         .background(TheiaTheme.background)
+        .onAppear {
+            // Move VoiceOver focus to the new screen's title (NFR-01).
+            UIAccessibility.post(notification: .screenChanged, argument: nil)
+        }
     }
 }
