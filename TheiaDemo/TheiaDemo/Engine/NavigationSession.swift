@@ -17,6 +17,29 @@ final class NavigationSession {
         case log(String)
     }
 
+    /// Live progress along the current instruction, from fine position updates.
+    struct Progress: Equatable {
+        /// Steps left until the turn (or the destination, for the last instruction).
+        let stepsToTurn: Int
+        let turn: Turn
+        /// Steps walked and total steps since the route was last planned.
+        let walked: Int
+        let total: Int
+        /// How far the fine position is from the route, in steps.
+        let offRouteSteps: Int
+
+        var fraction: Double {
+            total > 0 ? min(1, max(0, Double(walked) / Double(total))) : 0
+        }
+    }
+
+    /// The upcoming turn is announced once this many steps before it.
+    static let turnWarningSteps = 3
+    /// The person counts as off route this many steps from it...
+    static let offRouteSteps = 3
+    /// ...for this many fine updates in a row.
+    static let offRouteUpdates = 3
+
     static let waitingText = "Finding your current location. Please wait and stay where you are."
     static let lostText = "Location lost. Please stop walking. I will tell you when your location is found."
     static let searchingText = "Searching for your location. Please stay where you are."
@@ -34,6 +57,15 @@ final class NavigationSession {
     private var announcedObstacleIDs: Set<String> = []
     /// The first instruction of the last plan; used to avoid repeating the same spoken line.
     private var plannedText: String?
+    /// Set when fine positions (radio mode) track progress; zone updates then only check for arrival.
+    var usesFinePosition = false
+    private(set) var progress: Progress?
+    private var progressIndex = -1
+    private var warnedDecisionPoint: GridPoint?
+    private var offRouteCount = 0
+    /// Progress advances to the smallest of the last this-many route positions, so a noisy fix cannot jump ahead.
+    var fineSmoothing = 1
+    private var recentIndices: [Int] = []
 
     init(building: Building) {
         self.building = building
@@ -41,9 +73,82 @@ final class NavigationSession {
         self.generator = InstructionGenerator(building: building)
     }
 
-    /// Cells still to walk, from the last planned position to the destination.
+    /// Cells still to walk, from the current progress along the route to the destination.
     var remainingCells: [GridPoint] {
-        route?.cells ?? []
+        guard let route else { return [] }
+        return Array(route.cells.dropFirst(max(0, progressIndex + 1)))
+    }
+
+    /// Fine position from the positioning pipeline (radio mode). Counts down to the next turn, warns before it,
+    /// gives the next direction once the turn is reached, and recalculates when the person leaves the route.
+    func positionUpdated(_ cell: GridPoint) -> [Output] {
+        guard case .navigating(let destinationID) = state,
+              let route,
+              let instruction = currentInstruction,
+              let start = route.points.first else { return [] }
+
+        // Nearest route position; index -1 is the start, ties go to the further cell.
+        var bestIndex = -1
+        var bestDistance = cell.manhattan(to: start)
+        for (index, routeCell) in route.cells.enumerated() {
+            let d = cell.manhattan(to: routeCell)
+            if d <= bestDistance {
+                bestDistance = d
+                bestIndex = index
+            }
+        }
+
+        if bestDistance >= Self.offRouteSteps {
+            offRouteCount += 1
+            progress = Progress(
+                stepsToTurn: progress?.stepsToTurn ?? 0,
+                turn: instruction.turn,
+                walked: progress?.walked ?? 0,
+                total: route.cells.count,
+                offRouteSteps: bestDistance
+            )
+            guard offRouteCount >= Self.offRouteUpdates else { return [] }
+            offRouteCount = 0
+            plannedText = nil
+            let replanned = plan(from: cell, destinationID: destinationID, isReplan: true)
+            return [.log("Off route at (\(cell.x), \(cell.y)): recalculating"), .speak("Off route. Recalculating.")]
+                + replanned
+        }
+        offRouteCount = 0
+        recentIndices.append(bestIndex)
+        if recentIndices.count > max(1, fineSmoothing) {
+            recentIndices.removeFirst(recentIndices.count - max(1, fineSmoothing))
+        }
+        // Progress only moves forward, so one noisy fix cannot send the person back.
+        progressIndex = max(progressIndex, recentIndices.min() ?? bestIndex)
+
+        let decisionIndex = route.cells.firstIndex(of: instruction.decisionPoint) ?? (route.cells.count - 1)
+        let stepsToTurn = max(0, decisionIndex - progressIndex)
+        progress = Progress(
+            stepsToTurn: stepsToTurn,
+            turn: instruction.turn,
+            walked: progressIndex + 1,
+            total: route.cells.count,
+            offRouteSteps: bestDistance
+        )
+
+        guard instruction.turn == .left || instruction.turn == .right else { return [] }
+        if stepsToTurn == 0 {
+            // At the turn: plan the rest of the way from here and say the turn with the next direction.
+            let turnText = "Turn \(instruction.turn.rawValue) now."
+            plannedText = nil
+            let outputs = plan(from: instruction.decisionPoint, destinationID: destinationID, isReplan: true)
+            return outputs.map { output in
+                if case .speak(let text) = output { return .speak("\(turnText) \(text)") }
+                return output
+            }
+        }
+        if stepsToTurn <= Self.turnWarningSteps, warnedDecisionPoint != instruction.decisionPoint, activeObstacle == nil {
+            warnedDecisionPoint = instruction.decisionPoint
+            let steps = stepsToTurn == 1 ? "1 step" : "\(stepsToTurn) steps"
+            return [.speak("In \(steps), turn \(instruction.turn.rawValue).")]
+        }
+        return []
     }
 
     func start(destinationID: String, estimate: LocationEstimate?, hasValidLocation: Bool) -> [Output] {
@@ -65,6 +170,15 @@ final class NavigationSession {
         case .findingLocation(let destinationID):
             return plan(from: estimate.point, destinationID: destinationID, isReplan: false)
         case .navigating(let destinationID):
+            if usesFinePosition {
+                // Fine positions track progress and rerouting; a zone change confirms arrival
+                // and triggers known-obstacle guidance.
+                if isArrival(destinationID, estimate) { return arrive(destinationID) }
+                if let route, obstacleToAnnounce(near: estimate.locationID, route: route) != nil {
+                    return advance(destinationID, estimate, isReplan: true)
+                }
+                return []
+            }
             return advance(destinationID, estimate, isReplan: true)
         case .locationLost(let destinationID):
             return resume(destinationID, estimate)
@@ -134,12 +248,23 @@ final class NavigationSession {
         currentInstruction = nil
         activeObstacle = nil
         plannedText = nil
+        resetProgress()
+    }
+
+    private func resetProgress() {
+        progress = nil
+        progressIndex = -1
+        offRouteCount = 0
+        recentIndices = []
+    }
+
+    private func isArrival(_ destinationID: String, _ estimate: LocationEstimate) -> Bool {
+        estimate.locationID == destinationID || estimate.point == building.location(destinationID)?.point
     }
 
     /// Handles an estimate while navigating: arrival check, otherwise (re)plan from the estimate.
     private func advance(_ destinationID: String, _ estimate: LocationEstimate, isReplan: Bool) -> [Output] {
-        if estimate.locationID == destinationID
-            || estimate.point == building.location(destinationID)?.point {
+        if isArrival(destinationID, estimate) {
             return arrive(destinationID)
         }
         return plan(
@@ -201,10 +326,12 @@ final class NavigationSession {
             let list = generator.instructions(for: newRoute)
             guard let first = list.first else { return arrive(destinationID) }
             if isReplan, first.text == plannedText {
+                if newRoute != route { resetProgress() }
                 route = newRoute
                 return []
             }
             state = .navigating(destinationID: destinationID)
+            if newRoute != route { resetProgress() }
             route = newRoute
             plannedText = first.text
             if let obstacle = obstacleToAnnounce(near: nearLocationID, route: newRoute) {

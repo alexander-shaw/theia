@@ -36,7 +36,7 @@ Before each scenario, open the **Presenter** tab, pick a **Start at** location a
 1. Start at **Restroom**, then Reset.
 2. Theia tab: **Browse rooms**, select **Room 303**, then **Start navigation**.
 3. Theia says "Walk 10 steps. Then turn left." Walk north with the Up arrow.
-4. Directions update at each beacon. When Theia's estimate reaches Room 303 it says "You have arrived at Room 303."
+4. The Theia screen shows a large arrow, "Turn left in N steps" and a progress bar, all from Theia's own position fix. Three steps before the junction Theia says "In 3 steps, turn left." At the junction it says "Turn left now." with the next direction. Keep walking north past the junction to show rerouting: after a few steps Theia says "Off route. Recalculating." and gives a new route. When Theia's estimate reaches Room 303 it says "You have arrived at Room 303."
 5. Press **Repeat** at any time to hear the current instruction again. **Stop navigation** cancels.
 
 ### Scenario 2: fall alert (Mary)
@@ -127,3 +127,4 @@ TheiaDemo/
 | 15 | Reliable keyboard (GameController + fallback), faster presenter, no debugger on Run | Done |
 | 16 | Simulated radio model and Theia's positioning pipeline (Kalman filter, trilateration, map matching) | Done |
 | 17 | Live scanning at 5 Hz wired into the app, processing dashboard and floor plan overlay | Done |
+| 18 | Live turn-by-turn: step countdown, turn warnings, off-route detection and automatic rerouting | Done |
