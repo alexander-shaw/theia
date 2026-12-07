@@ -19,8 +19,9 @@ enum EmergencyScreen: Equatable {
 /// Shared state for the whole demo: the building data, the presenter event log, the walking simulator,
 /// the simulated beacons and Theia's location estimate.
 ///
-/// This class is the simulation glue: it may read the simulator's true position to produce beacon readings.
-/// The estimator only ever receives those readings.
+/// This class is the simulation glue: it may read the simulator's true position to produce radio scans
+/// (or, in the simple mode used by older tests, beacon readings). Theia's positioning pipeline and
+/// estimator only ever receive those scans and readings.
 @MainActor
 final class DemoModel: ObservableObject {
     let building: Building
@@ -35,6 +36,20 @@ final class DemoModel: ObservableObject {
     let fallAlert = FallAlert()
     private var fallTimer: Timer?
 
+    /// Simulated radio environment. nil means the simple proximity mode (beacon IDs only, no signal strengths).
+    private(set) var radio: RadioModel?
+    /// Theia's positioning pipeline: Kalman filter, distance, trilateration, map matching, proximity.
+    let positioner: PositionEstimator
+    /// Live processing data for the presenter dashboard.
+    let monitor: SignalMonitor
+    private var rng = SeededGenerator(seed: 484)
+    private var scanTimer: Timer?
+    private var lastDeliveredKey: String?
+    private var pendingKey: String?
+    private var pendingCount = 0
+    private var unknownScansLeft = 0
+    private var reportedUnknownIDs: Set<String> = []
+
     @Published private(set) var theiaEstimate: LocationEstimate?
     @Published private(set) var theiaStatus: LocationEstimator.Status = .unknown
     @Published private(set) var activeBeaconIDs: Set<String> = []
@@ -46,8 +61,19 @@ final class DemoModel: ObservableObject {
     @Published private(set) var navObstacle: Obstacle?
     @Published private(set) var emergency: EmergencyScreen?
     @Published private(set) var fallSecondsLeft: Int = FallAlert.duration
+    @Published private(set) var radioNoise: Double = 0
 
-    init(building: Building, log: EventLog = EventLog(), speaker: Speaker = RecordingSpeaker()) {
+    /// A changed location must be heard on this many scans in a row before Theia acts on it (noisy radio only).
+    static let confirmScans = 2
+    /// Scans that include the injected unknown beacon (about three seconds at five scans a second).
+    static let unknownBeaconScans = 15
+
+    init(
+        building: Building,
+        log: EventLog = EventLog(),
+        speaker: Speaker = RecordingSpeaker(),
+        radioProfile: RadioProfile? = nil
+    ) {
         self.building = building
         self.log = log
         self.speaker = speaker
@@ -57,6 +83,11 @@ final class DemoModel: ObservableObject {
         self.simulator = WalkSimulator(building: building, log: log)
         self.emitter = BeaconEmitter(building: building)
         self.estimator = LocationEstimator(building: building)
+        let profile = radioProfile ?? .standard
+        self.radio = radioProfile.map { RadioModel(building: building, profile: $0) }
+        self.positioner = PositionEstimator(building: building, profile: profile)
+        self.monitor = SignalMonitor(metersPerCell: profile.metersPerCell)
+        self.radioNoise = radioProfile?.noiseSigma ?? 0
         // The closure is created in this main-actor initializer, so it runs on the main actor.
         simulator.onStep = { [weak self] point in
             self?.handleStep(point)
@@ -68,9 +99,10 @@ final class DemoModel: ObservableObject {
     static func live() -> DemoModel {
         do {
             let building = try BuildingLoader.load()
-            let model = DemoModel(building: building, speaker: SystemSpeaker())
+            let model = DemoModel(building: building, speaker: SystemSpeaker(), radioProfile: .standard)
             model.keys.onKey = { [weak model] key in model?.handleKey(key) }
             model.keys.start()
+            model.startScanning()
             model.log.record(
                 .system,
                 "Loaded \(building.name): \(building.destinations.count) destinations, \(building.beacons.count) beacons"
@@ -100,11 +132,122 @@ final class DemoModel: ObservableObject {
     }
 
     func handleStep(_ point: GridPoint) {
-        deliver(emitter.read(at: point))
+        if radio != nil {
+            scanNow()
+        } else {
+            deliver(emitter.read(at: point))
+        }
     }
 
     func injectUnknownBeacon() {
-        deliver(emitter.unknownBeaconReading())
+        if radio != nil {
+            log.record(.system, "Unknown beacon B99 injected into the radio scans")
+            unknownScansLeft = Self.unknownBeaconScans
+            reportedUnknownIDs = []
+            scanNow()
+        } else {
+            deliver(emitter.unknownBeaconReading())
+        }
+    }
+
+    /// True when the demo runs the full radio pipeline rather than the simple proximity mode.
+    var usesRadio: Bool { radio != nil }
+
+    /// Presenter control: how noisy the simulated signal strengths are, in dB.
+    func setRadioNoise(_ sigma: Double) {
+        guard radio != nil else { return }
+        radio?.profile.noiseSigma = sigma
+        radioNoise = sigma
+        log.record(.system, String(format: "Radio noise set to %.0f dB", sigma))
+    }
+
+    /// Scans continuously, like a phone ranging beacons, five times a second by default.
+    func startScanning(interval: TimeInterval = 0.2) {
+        guard radio != nil, scanTimer == nil else { return }
+        scanTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] firedTimer in
+            guard let self else {
+                firedTimer.invalidate()
+                return
+            }
+            Task { @MainActor in
+                self.scanNow()
+            }
+        }
+    }
+
+    func stopScanning() {
+        scanTimer?.invalidate()
+        scanTimer = nil
+    }
+
+    /// One radio scan. The simulation side produces signal strengths at the true position (glue);
+    /// Theia's pipeline turns them into a position fix and a beacon reading. Tests call this directly.
+    func scanNow() {
+        guard let radio else { return }
+        let truth = simulator.position
+        var scan: BeaconScan?
+        if emitter.signalAvailable {
+            var samples = radio.scan(at: truth, using: &rng).samples
+            if unknownScansLeft > 0 {
+                unknownScansLeft -= 1
+                samples.insert(BeaconSample(beaconID: "B99", rssi: -55), at: 0)
+            }
+            scan = BeaconScan(samples: samples)
+        }
+        let result = positioner.process(scan)
+        monitor.record(
+            fix: result.fix,
+            truth: truth,
+            millis: positioner.lastProcessingMillis,
+            heard: scan?.samples.count ?? 0,
+            signalAvailable: scan != nil
+        )
+        for id in result.fix?.unknownIDs ?? [] where !reportedUnknownIDs.contains(id) {
+            reportedUnknownIDs.insert(id)
+            log.record(.location, "Unknown beacon \(id) ignored. Location unchanged.")
+        }
+        deliverScanReading(result.reading)
+    }
+
+    /// What Theia acts on from a reading: the primary beacon, or none, or unavailable.
+    private static func key(for reading: BeaconReading) -> String {
+        switch reading {
+        case .unavailable: return "unavailable"
+        case .none: return "none"
+        case .beacons(let ids): return ids.first.map { "beacon:\($0)" } ?? "none"
+        }
+    }
+
+    /// Passes a scan's reading on only when what Theia would act on changes. With a noisy radio a change
+    /// must hold for `confirmScans` scans in a row, so one noisy scan cannot move Theia's location.
+    private func deliverScanReading(_ reading: BeaconReading) {
+        let key = Self.key(for: reading)
+        if key == lastDeliveredKey {
+            pendingKey = nil
+            pendingCount = 0
+            updateActiveBeacons(reading)
+            return
+        }
+        let noisy = (radio?.profile.noiseSigma ?? 0) > 0
+        if noisy, lastDeliveredKey != nil, key != "unavailable" {
+            if key == pendingKey {
+                pendingCount += 1
+            } else {
+                pendingKey = key
+                pendingCount = 1
+            }
+            guard pendingCount >= Self.confirmScans else { return }
+        }
+        pendingKey = nil
+        pendingCount = 0
+        lastDeliveredKey = key
+        deliver(reading)
+    }
+
+    private func updateActiveBeacons(_ reading: BeaconReading) {
+        let ids: Set<String>
+        if case .beacons(let list) = reading { ids = Set(list) } else { ids = [] }
+        if ids != activeBeaconIDs { activeBeaconIDs = ids }
     }
 
     func setSignal(available: Bool) {
@@ -294,11 +437,15 @@ final class DemoModel: ObservableObject {
         refreshNavigation()
     }
 
+    /// Assigns only changed values, so unchanged state does not redraw the screens.
     private func refreshNavigation() {
-        navState = navigation.state
-        navInstruction = navigation.currentInstruction?.text
-        navRouteCells = navigation.remainingCells
-        navObstacle = navigation.activeObstacle
+        if navState != navigation.state { navState = navigation.state }
+        let instruction = navigation.currentInstruction?.text
+        if navInstruction != instruction { navInstruction = instruction }
+        let cells = navigation.remainingCells
+        if navRouteCells != cells { navRouteCells = cells }
+        let obstacle = navigation.activeObstacle
+        if navObstacle != obstacle { navObstacle = obstacle }
     }
 
     /// The destination of the current navigation, if there is one.
@@ -322,14 +469,12 @@ final class DemoModel: ObservableObject {
         switch reading {
         case .beacons(let ids):
             log.record(.beacon, "Beacons in range: \(ids.joined(separator: ", "))")
-            activeBeaconIDs = Set(ids)
         case .none:
             log.record(.beacon, "No beacon in range")
-            activeBeaconIDs = []
         case .unavailable:
             log.record(.beacon, "Beacon signal unavailable")
-            activeBeaconIDs = []
         }
+        updateActiveBeacons(reading)
 
         let update = estimator.process(reading)
         switch update {
@@ -357,7 +502,7 @@ final class DemoModel: ObservableObject {
             break
         }
 
-        theiaEstimate = estimator.estimate
-        theiaStatus = estimator.status
+        if theiaEstimate != estimator.estimate { theiaEstimate = estimator.estimate }
+        if theiaStatus != estimator.status { theiaStatus = estimator.status }
     }
 }

@@ -56,6 +56,13 @@ Before each scenario, open the **Presenter** tab, pick a **Start at** location a
 2. Theia asks "You said Room 303. Is this the room you want?" Choose **Start navigation**, or **Try again**.
 3. Say or tap "pizza" to show recovery: "I didn't catch that", with **Try again** or **Browse rooms**.
 
+### Live signal processing (what Theia computes)
+The presenter's **Live signal processing** panel shows Theia's positioning pipeline running five times a second:
+1. The simulated radio turns the true position into a scan of beacon signal strengths (log-distance path loss, extra loss through walls, Gaussian noise). This is the only place the true position is used.
+2. Theia smooths each beacon with a Kalman filter, converts signal strength to distance, trilaterates a position (Levenberg-Marquardt least squares), snaps it to a walkable cell, and picks the nearest beacon with hysteresis. A new location must hold for two scans before Theia acts on it, so one noisy scan cannot move it.
+3. The panel shows the bars (filtered strength, with a black tick for the raw reading), each beacon's estimated distance, the error between Theia's fix and the true position, the uncertainty, computing time, fixes per second, and a color-coded stream of every scan. On the floor plan the orange cross is Theia's fix, the dashed circles are the ranges it intersected, and the red dashes are its error.
+4. Switch **Radio noise** between Low, Normal and High to show how filtering and confirmation keep the estimate steady. **Inject unknown beacon** adds a beacon ID the building does not know to three seconds of scans; Theia reports it and ignores it.
+
 ### Signal loss and recovery (FR-05, FR-15)
 - During navigation, turn off **Beacon signal**. Theia says "Location lost. Please stop walking." and offers **Find location** or **Stop navigation**. Turn the signal back on and Theia says "Location found. Resuming navigation."
 - **Inject unknown beacon** shows that an unrecognized beacon is ignored and the location is kept.
@@ -118,3 +125,5 @@ TheiaDemo/
 | 13 | Accessibility pass | Done |
 | 14 | Scenario walkthroughs and limitations | Done |
 | 15 | Reliable keyboard (GameController + fallback), faster presenter, no debugger on Run | Done |
+| 16 | Simulated radio model and Theia's positioning pipeline (Kalman filter, trilateration, map matching) | Done |
+| 17 | Live scanning at 5 Hz wired into the app, processing dashboard and floor plan overlay | Done |

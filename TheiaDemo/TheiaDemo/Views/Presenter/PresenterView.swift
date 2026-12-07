@@ -41,12 +41,20 @@ struct PresenterView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 360)
             FloorPlanLegend()
+            if model.usesRadio {
+                Text("Orange cross: Theia's computed fix with its uncertainty. Dashed circles: estimated range to the strongest beacons. Red dashes: error to the true position.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             TheiaThinksLine(model: model)
         }
     }
 
     private var controlColumn: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if model.usesRadio {
+                SignalDashboardView(monitor: model.monitor)
+            }
             SignalControlsView(model: model)
             SimulatorControlsView(building: model.building, simulator: model.simulator)
             EventLogPanel(log: model.log)
@@ -83,13 +91,18 @@ struct PresenterFloorPlan: View {
     @ObservedObject var simulator: WalkSimulator
 
     var body: some View {
-        FloorPlanView(
-            building: model.building,
-            person: simulator.position,
-            estimated: model.theiaEstimate?.point,
-            route: model.navState.isNavigating ? model.navRouteCells : simulator.autoPath,
-            activeBeaconIDs: model.activeBeaconIDs
-        )
+        ZStack {
+            FloorPlanView(
+                building: model.building,
+                person: simulator.position,
+                estimated: model.theiaEstimate?.point,
+                route: model.navState.isNavigating ? model.navRouteCells : simulator.autoPath,
+                activeBeaconIDs: model.activeBeaconIDs
+            )
+            if model.usesRadio {
+                SignalOverlayView(monitor: model.monitor, building: model.building)
+            }
+        }
     }
 }
 
@@ -104,6 +117,18 @@ struct SignalControlsView: View {
                 set: { model.setSignal(available: $0) }
             ))
             .accessibilityLabel("Beacon signal")
+            if model.usesRadio {
+                Picker("Radio noise", selection: Binding(
+                    get: { model.radioNoise },
+                    set: { model.setRadioNoise($0) }
+                )) {
+                    Text("Low noise").tag(1.0)
+                    Text("Normal").tag(2.0)
+                    Text("High noise").tag(4.0)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityLabel("Radio noise")
+            }
             HStack {
                 Button("Follow Theia's route") {
                     model.simulator.setAutoPath(model.navRouteCells)
