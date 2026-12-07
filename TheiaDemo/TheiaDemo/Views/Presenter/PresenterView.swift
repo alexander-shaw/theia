@@ -54,7 +54,7 @@ struct PresenterFloorPlan: View {
             building: model.building,
             person: simulator.position,
             estimated: model.theiaEstimate?.point,
-            route: simulator.autoPath,
+            route: model.navState.isNavigating ? model.navRouteCells : simulator.autoPath,
             activeBeaconIDs: model.activeBeaconIDs
         )
     }
@@ -65,16 +65,23 @@ struct SignalControlsView: View {
     @ObservedObject var model: DemoModel
 
     var body: some View {
-        HStack {
+        VStack(alignment: .leading, spacing: 8) {
             Toggle("Beacon signal", isOn: Binding(
                 get: { model.emitter.signalAvailable },
                 set: { model.setSignal(available: $0) }
             ))
             .accessibilityLabel("Beacon signal")
-            Button("Inject unknown beacon") { model.injectUnknownBeacon() }
-                .buttonStyle(.bordered)
-                .font(.callout)
-                .accessibilityLabel("Inject unknown beacon")
+            HStack {
+                Button("Follow Theia's route") {
+                    model.simulator.setAutoPath(model.navRouteCells)
+                    model.simulator.start()
+                }
+                .accessibilityLabel("Follow Theia's route")
+                Button("Inject unknown beacon") { model.injectUnknownBeacon() }
+                    .accessibilityLabel("Inject unknown beacon")
+            }
+            .buttonStyle(.bordered)
+            .font(.callout)
         }
     }
 }

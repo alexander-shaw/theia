@@ -51,4 +51,32 @@ final class DemoModelTests: XCTestCase {
         XCTAssertTrue(model.log.entries.contains { $0.message.contains("Unknown beacon B99") })
         XCTAssertEqual(model.theiaEstimate?.description, "Main Entrance")
     }
+
+    func testStartNavigationSpeaksFirstInstruction() throws {
+        let model = try makeModel()
+        model.startNavigation(to: "room303")
+        XCTAssertEqual(model.navState, .navigating(destinationID: "room303"))
+        XCTAssertEqual(model.lastSpoken, "Walk 12 steps. Then turn left.")
+        XCTAssertEqual((model.speaker as? RecordingSpeaker)?.spoken, ["Walk 12 steps. Then turn left."])
+        XCTAssertEqual(model.navInstruction, "Walk 12 steps. Then turn left.")
+        XCTAssertFalse(model.navRouteCells.isEmpty)
+    }
+
+    func testWalkingTheRouteReachesArrival() throws {
+        let model = try makeModel()
+        model.startNavigation(to: "room303")
+        model.simulator.setAutoPath(model.navRouteCells)
+        var steps = 0
+        while model.simulator.stepAlongPath() && steps < 200 { steps += 1 }
+        XCTAssertEqual(model.navState, .arrived(destinationID: "room303"))
+        XCTAssertEqual(model.lastSpoken, "You have arrived at Room 303.")
+    }
+
+    func testStopNavigationReturnsToIdle() throws {
+        let model = try makeModel()
+        model.startNavigation(to: "room303")
+        model.stopNavigation()
+        XCTAssertEqual(model.navState, .idle)
+        XCTAssertEqual(model.lastSpoken, "Navigation stopped.")
+    }
 }
