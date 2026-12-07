@@ -8,7 +8,9 @@ struct RootView: View {
     /// Width of the phone-sized Theia pane in the side-by-side layout.
     static let phoneWidth: CGFloat = 390
 
-    @EnvironmentObject private var model: DemoModel
+    /// Not observed on purpose: the root only routes keys, so model changes do not rebuild the whole layout.
+    let model: DemoModel
+    @State private var tab = 0
 
     var body: some View {
         GeometryReader { geo in
@@ -19,22 +21,25 @@ struct RootView: View {
                         .overlay(alignment: .trailing) {
                             Rectangle().fill(TheiaTheme.border).frame(width: 2)
                         }
-                    PresenterView()
+                    PresenterView(model: model)
                 }
             } else {
-                TabView {
+                TabView(selection: $tab) {
                     TheiaAppView()
                         .tabItem { Label("Theia", systemImage: "iphone") }
-                    PresenterView()
+                        .tag(0)
+                    PresenterView(model: model)
                         .tabItem { Label("Presenter", systemImage: "map") }
+                        .tag(1)
+                }
+                .onChange(of: tab) { _, _ in
+                    // Switching tabs takes keyboard focus; hand it back to the key capture view.
+                    NotificationCenter.default.post(name: .theiaRefocusKeyboard, object: nil)
                 }
             }
         }
         .background(
-            KeyCaptureView(
-                onArrow: { direction in model.simulator.move(direction) },
-                onFall: { model.simulateFall() }
-            )
+            KeyCaptureView { [model] key in model.keys.handle(key, from: .responder) }
                 .frame(width: 1, height: 1)
         )
     }

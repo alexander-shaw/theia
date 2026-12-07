@@ -1,46 +1,79 @@
 import SwiftUI
 
 /// Presenter simulation pane: floor plan, simulation controls and the event log.
+/// The pane itself observes nothing; each part observes only what it shows, so one log line
+/// does not redraw the floor plan and one step does not rebuild the controls.
 struct PresenterView: View {
-    @EnvironmentObject private var log: EventLog
-    @EnvironmentObject private var model: DemoModel
-
-    private var theiaThinks: String {
-        let place = model.theiaEstimate?.description ?? "Unknown"
-        return "Theia thinks: \(place) — \(model.theiaStatus.label)"
-    }
+    let model: DemoModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Presenter simulation")
-                    .font(.title2.weight(.bold))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                SimulatedBadge()
-            }
-
-            PresenterFloorPlan(model: model, simulator: model.simulator)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            FloorPlanLegend()
-
-            Text(theiaThinks)
-                .font(.callout.weight(.semibold))
-                .accessibilityLabel(theiaThinks)
-
+        GeometryReader { geo in
+            let wide = geo.size.width >= 700
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    SignalControlsView(model: model)
-                    SimulatorControlsView(building: model.building, simulator: model.simulator)
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text("Presenter simulation")
+                            .font(.title2.weight(.bold))
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer()
+                        SimulatedBadge()
+                    }
+                    if wide {
+                        HStack(alignment: .top, spacing: 16) {
+                            mapColumn
+                                .frame(width: geo.size.width * 0.42)
+                            controlColumn
+                        }
+                    } else {
+                        mapColumn
+                        controlColumn
+                    }
                 }
+                .padding(16)
             }
-            .frame(maxHeight: 230)
-
-            EventLogView(entries: log.entries)
-                .frame(height: 140)
         }
-        .padding(16)
         .background(Color(white: 0.96))
+    }
+
+    private var mapColumn: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            PresenterFloorPlan(model: model, simulator: model.simulator)
+                .frame(maxWidth: .infinity)
+                .frame(height: 360)
+            FloorPlanLegend()
+            TheiaThinksLine(model: model)
+        }
+    }
+
+    private var controlColumn: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SignalControlsView(model: model)
+            SimulatorControlsView(building: model.building, simulator: model.simulator)
+            EventLogPanel(log: model.log)
+                .frame(height: 260)
+        }
+    }
+}
+
+/// "Theia thinks" status line, observing only the model.
+struct TheiaThinksLine: View {
+    @ObservedObject var model: DemoModel
+
+    var body: some View {
+        let place = model.theiaEstimate?.description ?? "Unknown"
+        let text = "Theia thinks: \(place) — \(model.theiaStatus.label)"
+        Text(text)
+            .font(.callout.weight(.semibold))
+            .accessibilityLabel(text)
+    }
+}
+
+/// Event log wrapper that observes only the log.
+struct EventLogPanel: View {
+    @ObservedObject var log: EventLog
+
+    var body: some View {
+        EventLogView(entries: log.entries)
     }
 }
 
@@ -106,29 +139,41 @@ struct SimulatedBadge: View {
 struct EventLogView: View {
     let entries: [EventLog.Entry]
 
+    /// Only the newest lines are drawn; the full history stays in the log.
+    static let visibleCount = 80
+
     private static let timeFormat: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "HH:mm:ss"
         return f
     }()
 
+    private var visible: ArraySlice<EventLog.Entry> {
+        entries.suffix(Self.visibleCount)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Event log").font(.headline)
             ScrollViewReader { proxy in
-                List(entries) { entry in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(Self.timeFormat.string(from: entry.time))
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                        Text(entry.kind.rawValue)
-                            .font(.caption.weight(.bold).monospaced())
-                            .frame(width: 84, alignment: .leading)
-                        Text(entry.message).font(.callout)
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 4) {
+                        ForEach(visible) { entry in
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text(Self.timeFormat.string(from: entry.time))
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                Text(entry.kind.rawValue)
+                                    .font(.caption.weight(.bold).monospaced())
+                                    .frame(width: 84, alignment: .leading)
+                                Text(entry.message).font(.callout)
+                            }
+                            .id(entry.id)
+                        }
                     }
-                    .id(entry.id)
+                    .padding(.horizontal, 6)
                 }
-                .listStyle(.plain)
+                .background(Color.white)
                 .onChange(of: entries.last?.id) { _, last in
                     if let last { proxy.scrollTo(last, anchor: .bottom) }
                 }
