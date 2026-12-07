@@ -79,4 +79,23 @@ final class DemoModelTests: XCTestCase {
         XCTAssertEqual(model.navState, .idle)
         XCTAssertEqual(model.lastSpoken, "Navigation stopped.")
     }
+
+    func testPageDefaultsToHomeAndFinishNavigationResets() throws {
+        let model = try makeModel()
+        XCTAssertEqual(model.page, .home)
+        model.page = .destinations
+        model.startNavigation(to: "room303")
+        model.finishNavigation()
+        XCTAssertEqual(model.navState, .idle)
+        XCTAssertEqual(model.page, .home)
+        XCTAssertNil(model.navInstruction)
+        XCTAssertTrue(model.navRouteCells.isEmpty)
+    }
+
+    func testSayRecordsSpeech() throws {
+        let model = try makeModel()
+        model.say("Room 303 selected.")
+        XCTAssertEqual(model.lastSpoken, "Room 303 selected.")
+        XCTAssertTrue(model.log.entries.contains { $0.kind == .speech && $0.message == "Theia says: Room 303 selected." })
+    }
 }

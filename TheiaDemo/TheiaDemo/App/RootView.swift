@@ -47,10 +47,23 @@ struct TheiaAppView: View {
     }
 
     @ViewBuilder
+    private var idlePage: some View {
+        switch model.page {
+        case .home:
+            HomeView()
+        case .destinations:
+            DestinationListView()
+        case .confirm:
+            // Replaced by the voice confirmation screen in a later checkpoint.
+            DestinationListView()
+        }
+    }
+
+    @ViewBuilder
     private var screen: some View {
         switch model.navState {
         case .idle:
-            HomeView()
+            idlePage
         case .findingLocation:
             FindingLocationView()
         case .navigating:

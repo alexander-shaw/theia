@@ -1,0 +1,64 @@
+import SwiftUI
+
+/// "Choose a room" screen (WRS 4.1.2): a large, selectable list of every destination (FR-01, NFR-01).
+struct DestinationListView: View {
+    @EnvironmentObject private var model: DemoModel
+    @State private var selectedID: String?
+
+    private var rooms: [Location] {
+        model.building.destinations
+    }
+
+    var body: some View {
+        TheiaScreen(
+            title: "Choose a room",
+            subtitle: "Destination selection",
+            cardLabel: "Available rooms",
+            headline: "",
+            detail: "",
+            cardContent: AnyView(roomList),
+            actions: [
+                TheiaAction(title: "Start navigation", isEnabled: selectedID != nil) {
+                    guard let id = selectedID else { return }
+                    model.startNavigation(to: id)
+                    model.page = .home
+                },
+                TheiaAction(title: "Go back") {
+                    model.log.record(.user, "Go back pressed")
+                    model.page = .home
+                },
+            ],
+            audio: .listening(hint: "Say a button name."),
+            onRepeat: {
+                model.log.record(.user, "Repeat pressed")
+                model.say("Choose a room. \(rooms.count) rooms available.")
+            },
+            onEmergency: { model.log.record(.user, "Emergency help pressed") }
+        )
+    }
+
+    private var roomList: some View {
+        VStack(spacing: 8) {
+            ForEach(rooms) { room in
+                let isSelected = room.id == selectedID
+                Button(isSelected ? "\u{2713} \(room.name)" : room.name) {
+                    selectedID = room.id
+                    model.log.record(.user, "Selected \(room.name)")
+                    model.say("\(room.name) selected.")
+                }
+                .buttonStyle(TheiaButtonStyle())
+                .accessibilityLabel("\(room.name), \(Self.kindWord(room.kind))")
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+    }
+
+    private static func kindWord(_ kind: Location.Kind) -> String {
+        switch kind {
+        case .room: return "room"
+        case .amenity: return "amenity"
+        case .entrance: return "entrance"
+        case .junction: return "junction"
+        }
+    }
+}
