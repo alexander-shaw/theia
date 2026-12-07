@@ -53,9 +53,12 @@ struct TheiaAppView: View {
             HomeView()
         case .destinations:
             DestinationListView()
-        case .confirm:
-            // Replaced by the voice confirmation screen in a later checkpoint.
-            DestinationListView()
+        case .listening:
+            ListeningView()
+        case .confirm(let id):
+            ConfirmDestinationView(destinationID: id)
+        case .notUnderstood(let heard):
+            NotUnderstoodView(heard: heard)
         }
     }
 
