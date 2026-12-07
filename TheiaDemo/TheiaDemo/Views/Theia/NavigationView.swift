@@ -131,15 +131,24 @@ struct TurnProgressView: View {
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
             Image(systemName: symbol)
-                .font(.system(size: 54, weight: .bold))
-                .frame(width: 72, height: 72)
-                .overlay(RoundedRectangle(cornerRadius: TheiaTheme.corner).stroke(TheiaTheme.border, lineWidth: 2))
+                .font(.system(size: 50, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 84, height: 84)
+                .background(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(LinearGradient(
+                            colors: [TheiaTheme.ink, TheiaTheme.inkDeep],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ))
+                )
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 8) {
                 Text(countdown)
                     .font(.title2.weight(.bold))
                 ProgressView(value: progress.fraction)
                     .tint(TheiaTheme.ink)
+                    .scaleEffect(x: 1, y: 2, anchor: .center)
                 Text("\(progress.walked) of \(progress.total) steps")
                     .font(.subheadline)
             }

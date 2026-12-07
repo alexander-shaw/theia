@@ -9,6 +9,7 @@ struct ObstacleView: View {
             TheiaScreen(
                 title: "Obstacle ahead",
                 subtitle: "To \(model.navDestinationName)",
+                tone: .caution,
                 cardLabel: "Caution: \(obstacle.name)",
                 headline: model.navInstruction ?? obstacle.guidance,
                 detail: "Known obstacle from the building map (simulated).",

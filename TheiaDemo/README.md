@@ -135,3 +135,4 @@ TheiaDemo/
 | 18 | Live turn-by-turn: step countdown, turn warnings, off-route detection and automatic rerouting | Done |
 | 19 | Speech: better voice and audio session, hands-free listening, voice commands during navigation | Done |
 | 20 | Realistic floor (8 rooms with doors, elevators, stairs), door-aware directions, iPad side-by-side layout, faster launch | Done |
+| 21 | Polished interface: colored headers, filled primary and red emergency buttons with icons, phone frame in the side-by-side view, presenter cards, redrawn floor plan with walls and doors | Done |

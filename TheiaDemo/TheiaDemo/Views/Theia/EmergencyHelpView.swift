@@ -8,6 +8,7 @@ struct EmergencyHelpView: View {
         TheiaScreen(
             title: "Emergency help",
             subtitle: "Help is one tap away",
+            tone: .alert,
             cardLabel: "Need help?",
             headline: "Call for help?",
             detail: "Theia opens the phone to call your emergency contact. (Simulated: no real call is placed.)",
