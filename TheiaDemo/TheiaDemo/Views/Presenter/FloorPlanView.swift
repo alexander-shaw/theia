@@ -102,28 +102,6 @@ struct FloorPlanView: View {
             )
         }
 
-        // Destination labels, at the center of the matching room (or the lobby for the entrance).
-        let labelFont = Font.system(size: max(8, cell * 0.5), weight: .semibold)
-        for location in building.destinations {
-            var matching: Area? = building.areas.first {
-                $0.kind == .room && $0.id.replacingOccurrences(of: "_", with: "") == location.id
-            }
-            if matching == nil, location.kind == .entrance {
-                matching = building.areas.first { $0.kind == .lobby }
-            }
-            let anchor: CGPoint
-            if let matching {
-                let r = rect(matching.rect)
-                anchor = CGPoint(x: r.midX, y: r.midY)
-            } else {
-                anchor = center(location.point)
-            }
-            context.draw(
-                Text(location.name).font(labelFont).foregroundColor(Self.wallColor),
-                at: anchor
-            )
-        }
-
         // Beacons with range rings.
         for beacon in building.beacons {
             let c = center(beacon.point)
@@ -149,6 +127,54 @@ struct FloorPlanView: View {
                 Text("P").font(.system(size: max(8, cell * 0.6), weight: .bold)).foregroundColor(.white),
                 at: c
             )
+        }
+
+        // Destination labels on white pills, drawn above beacons and walls so they stay readable.
+        // Rooms: near the top of the room, clear of the beacon in its middle. Entrance: beside the lobby,
+        // clear of the person who starts there. Others (elevators, stairs): just above the spot.
+        let labelFont = Font.system(size: max(8, cell * 0.5), weight: .semibold)
+        for location in building.destinations {
+            let room = building.areas.first {
+                $0.kind == .room && $0.id.replacingOccurrences(of: "_", with: "") == location.id
+            }
+            let point: CGPoint
+            let anchor: UnitPoint
+            if let room {
+                let r = rect(room.rect)
+                point = CGPoint(x: r.midX, y: r.minY + cell * 0.6)
+                anchor = .top
+            } else if location.kind == .entrance, let lobby = building.areas.first(where: { $0.kind == .lobby }) {
+                let r = rect(lobby.rect)
+                point = CGPoint(x: r.maxX + cell * 0.3, y: r.midY)
+                anchor = .leading
+            } else {
+                let c = center(location.point)
+                let top = c.y - cell * 0.75
+                if location.point.x < building.width / 4 {
+                    point = CGPoint(x: c.x - cell * 0.5, y: top)
+                    anchor = .bottomLeading
+                } else if location.point.x > building.width * 3 / 4 {
+                    point = CGPoint(x: c.x + cell * 0.5, y: top)
+                    anchor = .bottomTrailing
+                } else {
+                    point = CGPoint(x: c.x, y: top)
+                    anchor = .bottom
+                }
+            }
+            let text = context.resolve(Text(location.name).font(labelFont).foregroundColor(Self.wallColor))
+            let textSize = text.measure(in: CGSize(width: size.width, height: size.height))
+            let pad = max(2, cell * 0.15)
+            let box = CGRect(
+                x: point.x - (textSize.width + pad * 2) * anchor.x,
+                y: point.y - (textSize.height + pad) * anchor.y,
+                width: textSize.width + pad * 2,
+                height: textSize.height + pad
+            )
+            context.fill(
+                Path(roundedRect: box, cornerRadius: box.height / 2),
+                with: .color(Color.white.opacity(0.92))
+            )
+            context.draw(text, at: CGPoint(x: box.midX, y: box.midY), anchor: .center)
         }
 
         // Route, starting from the person when known.

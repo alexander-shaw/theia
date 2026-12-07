@@ -12,6 +12,9 @@ struct SimulatorControlsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
+                Text("Start at")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(width: 90, alignment: .leading)
                 Picker("Start at", selection: $startID) {
                     ForEach(building.destinations) { location in
                         Text(location.name).tag(location.id)
@@ -24,8 +27,11 @@ struct SimulatorControlsView: View {
             }
 
             HStack {
+                Text("Auto-walk to")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(width: 90, alignment: .leading)
                 Picker("Walk to", selection: $walkToID) {
-                    Text("Choose").tag("")
+                    Text("Choose a destination").tag("")
                     ForEach(building.destinations) { location in
                         Text(location.name).tag(location.id)
                     }
@@ -39,6 +45,7 @@ struct SimulatorControlsView: View {
 
             HStack(spacing: 8) {
                 Button("Start") { simulator.start() }
+                    .buttonStyle(.borderedProminent)
                     .accessibilityLabel("Start auto-walk")
                 Button("Pause") { simulator.pause() }
                     .accessibilityLabel("Pause auto-walk")

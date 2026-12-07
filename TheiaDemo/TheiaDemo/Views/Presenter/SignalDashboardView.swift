@@ -248,7 +248,9 @@ struct SignalOverlayView: View {
         }
 
         // Uncertainty circle and the fix itself (a cross, so it differs from the person by shape).
-        let u = max(CGFloat(fix.uncertaintyCells) * cell, cell * 0.3)
+        // Capped at 3 cells: right after launch the filter is still settling and the raw uncertainty
+        // would cover half the floor. The dashboard still shows the true number.
+        let u = min(max(CGFloat(fix.uncertaintyCells) * cell, cell * 0.3), cell * 3)
         let area = Path(ellipseIn: CGRect(x: fixPoint.x - u, y: fixPoint.y - u, width: u * 2, height: u * 2))
         context.fill(area, with: .color(Color.orange.opacity(0.18)))
         context.stroke(area, with: .color(Color.orange.opacity(0.7)), lineWidth: 1)
