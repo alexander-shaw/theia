@@ -47,7 +47,7 @@ TheiaDemo/
 | 3 | Presenter floor plan | Done |
 | 4 | Simulator, arrow-key walking, auto-walk controls | Done |
 | 5 | Beacons, location estimate, event log wiring | Done |
-| 6 | Routing and instructions | Planned |
+| 6 | Routing and instructions | Done |
 | 7 | Spoken navigation and arrival | Planned |
 | 8 | Home and Destination screens | Planned |
 | 9 | Voice destination and recovery | Planned |
