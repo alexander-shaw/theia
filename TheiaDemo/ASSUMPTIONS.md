@@ -15,6 +15,14 @@ This prototype demonstrates requirements logic, not verified real-world capabili
 - **Emergency calls**: no calls are placed (NFR-05). The iOS Simulator has no Phone app, so the handoff is shown as a mock Phone screen.
 - **Processing**: everything runs on-device; no location data leaves the app (NFR-04).
 
+## Accessibility (NFR-01, NFR-02, NFR-03, NFR-07, NFR-08)
+
+- Every Theia control is a labelled SwiftUI button; each screen reads top to bottom as title, message, actions, audio status, then Repeat and Emergency help. VoiceOver focus moves to the title when the screen changes.
+- Every instruction and status is spoken (through VoiceOver when it is running) and shown as text; nothing relies on color. Text is dark teal on white and uses Dynamic Type styles; buttons are at least 56 points tall and wrap at large text sizes.
+- Spoken feedback is produced in the same moment as the action or location event (checked by `ScenarioTests`).
+- Each Theia screen states that location, obstacles, falls and calls are simulated; the presenter view carries a SIMULATED badge.
+- Checked by reading the code and by unit tests; a full VoiceOver walkthrough on the Simulator is still recommended before the presentation.
+
 ## Known limitations
 
 To be completed as checkpoints land.

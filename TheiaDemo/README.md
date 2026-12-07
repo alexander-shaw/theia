@@ -56,5 +56,5 @@ TheiaDemo/
 | 10 | Obstacle guidance | Done |
 | 11 | Signal loss and recovery | Done |
 | 12 | Emergency help and fall alert | Done |
-| 13 | Accessibility pass | Planned |
+| 13 | Accessibility pass | Done |
 | 14 | Scenario walkthroughs and limitations | Planned |

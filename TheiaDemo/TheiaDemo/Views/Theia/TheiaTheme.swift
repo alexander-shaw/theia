@@ -13,11 +13,17 @@ enum TheiaTheme {
 
 /// Full-width outlined action button used for every action on every screen.
 struct TheiaButtonStyle: ButtonStyle {
+    /// Larger than Apple's 44 pt minimum touch target, and text wraps at large Dynamic Type sizes.
+    static let minHeight: CGFloat = 56
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.bold))
             .foregroundStyle(TheiaTheme.ink)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: Self.minHeight, alignment: .leading)
             .padding(.horizontal, 12)
             .background(configuration.isPressed ? TheiaTheme.pressed : TheiaTheme.background)
             .overlay(
