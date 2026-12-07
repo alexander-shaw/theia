@@ -5,6 +5,8 @@ enum TheiaPage: Equatable {
     case home
     case destinations
     case confirm(String)
+    case listening
+    case notUnderstood(String)
 }
 
 /// Shared state for the whole demo: the building data, the presenter event log, the walking simulator,
@@ -21,6 +23,7 @@ final class DemoModel: ObservableObject {
     let estimator: LocationEstimator
     let speaker: Speaker
     let navigation: NavigationSession
+    let matcher: DestinationMatcher
 
     @Published private(set) var theiaEstimate: LocationEstimate?
     @Published private(set) var theiaStatus: LocationEstimator.Status = .unknown
@@ -36,6 +39,7 @@ final class DemoModel: ObservableObject {
         self.log = log
         self.speaker = speaker
         self.navigation = NavigationSession(building: building)
+        self.matcher = DestinationMatcher(building: building)
         self.simulator = WalkSimulator(building: building, log: log)
         self.emitter = BeaconEmitter(building: building)
         self.estimator = LocationEstimator(building: building)
@@ -87,6 +91,48 @@ final class DemoModel: ObservableObject {
             estimate: estimator.estimate,
             hasValidLocation: estimator.hasValidLocation
         ))
+    }
+
+    // MARK: Voice destination
+
+    func beginListening() {
+        log.record(.user, "Speak destination pressed")
+        speaker.stopSpeaking()
+        page = .listening
+    }
+
+    /// Handles what the person said (or typed as simulated voice) on the listening screen.
+    func handleSpokenText(_ text: String) {
+        let heard = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        log.record(.user, heard.isEmpty ? "Heard nothing" : "Heard: \"\(heard)\"")
+        switch matcher.match(heard) {
+        case .destination(let id):
+            let name = building.location(id)?.name ?? id
+            page = .confirm(id)
+            say("You said \(name). Is this the room you want?")
+        case .command(.repeatLast):
+            say(NavigationSession.idleText)
+        case .command(.stop):
+            page = .home
+            say("Cancelled.")
+        case .command(.emergency):
+            log.record(.user, "Emergency requested by voice")
+            page = .home
+        case .ambiguous(let ids):
+            let names = ids.map { building.location($0)?.name ?? $0 }
+            page = .notUnderstood(heard)
+            say("I heard more than one room: \(names.joined(separator: " or ")). Please try again.")
+        case .noMatch:
+            page = .notUnderstood(heard)
+            say("I didn't catch that. Please try again, or browse the room list.")
+        }
+    }
+
+    func confirmDestination(_ id: String) {
+        let name = building.location(id)?.name ?? id
+        log.record(.user, "Confirmed \(name)")
+        page = .home
+        startNavigation(to: id)
     }
 
     func stopNavigation() {

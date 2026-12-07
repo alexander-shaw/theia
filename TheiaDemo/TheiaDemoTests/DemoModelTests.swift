@@ -98,4 +98,35 @@ final class DemoModelTests: XCTestCase {
         XCTAssertEqual(model.lastSpoken, "Room 303 selected.")
         XCTAssertTrue(model.log.entries.contains { $0.kind == .speech && $0.message == "Theia says: Room 303 selected." })
     }
+
+    func testSpokenRoomGoesToConfirmation() throws {
+        let model = try makeModel()
+        model.beginListening()
+        XCTAssertEqual(model.page, .listening)
+        model.handleSpokenText("take me to room three oh three")
+        XCTAssertEqual(model.page, .confirm("room303"))
+        XCTAssertTrue(model.lastSpoken.contains("Room 303"))
+    }
+
+    func testUnrecognizedSpeechGoesToRetry() throws {
+        let model = try makeModel()
+        model.handleSpokenText("pizza")
+        XCTAssertEqual(model.page, .notUnderstood("pizza"))
+        XCTAssertTrue(model.lastSpoken.contains("didn't catch"))
+    }
+
+    func testConfirmStartsNavigation() throws {
+        let model = try makeModel()
+        model.confirmDestination("room303")
+        XCTAssertEqual(model.page, .home)
+        XCTAssertNotEqual(model.navState, .idle)
+    }
+
+    func testSpokenCancelReturnsHome() throws {
+        let model = try makeModel()
+        model.beginListening()
+        model.handleSpokenText("cancel")
+        XCTAssertEqual(model.page, .home)
+        XCTAssertEqual(model.lastSpoken, "Cancelled.")
+    }
 }
