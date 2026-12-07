@@ -37,10 +37,28 @@ struct RootView: View {
     }
 }
 
-/// The user-facing Theia app. Later checkpoints switch between screens here.
+/// The user-facing Theia app. Active navigation takes precedence over the Home screen.
 struct TheiaAppView: View {
+    @EnvironmentObject private var model: DemoModel
+
     var body: some View {
-        HomeView()
+        screen
             .background(TheiaTheme.background)
+    }
+
+    @ViewBuilder
+    private var screen: some View {
+        switch model.navState {
+        case .idle:
+            HomeView()
+        case .findingLocation:
+            FindingLocationView()
+        case .navigating:
+            TheiaNavigationView()
+        case .arrived:
+            ArrivalView()
+        case .failed:
+            NavigationFailedView()
+        }
     }
 }
