@@ -61,8 +61,7 @@ struct PresenterView: View {
         PresenterCard(title: "Floor plan", symbol: "map.fill") {
             VStack(alignment: .leading, spacing: 10) {
                 PresenterFloorPlan(model: model, simulator: model.simulator)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 420)
+                    .frame(maxWidth: .infinity, maxHeight: 640)
                 FloorPlanLegend()
                 if model.usesRadio {
                     Text("Orange cross: Theia's computed fix with its uncertainty. Dashed circles: estimated range to the strongest beacons. Red dashes: error to the true position.")
