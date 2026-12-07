@@ -3,7 +3,7 @@ import XCTest
 
 final class DestinationMatcherTests: XCTestCase {
     private func makeMatcher() throws -> DestinationMatcher {
-        DestinationMatcher(building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)))
+        DestinationMatcher(building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)))
     }
 
     func testRoomNumberInSentence() throws {

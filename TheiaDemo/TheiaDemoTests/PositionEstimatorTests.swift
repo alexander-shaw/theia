@@ -3,7 +3,7 @@ import XCTest
 
 final class PositionEstimatorTests: XCTestCase {
     private func makeParts() throws -> (RadioModel, PositionEstimator) {
-        let building = try BuildingLoader.load(bundle: Bundle(for: EventLog.self))
+        let building = try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self))
         return (RadioModel(building: building, profile: .noiseless),
                 PositionEstimator(building: building, profile: .noiseless))
     }

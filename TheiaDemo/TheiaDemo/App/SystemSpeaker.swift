@@ -5,11 +5,26 @@ import UIKit
 /// VoiceOver instead, so the user never hears the same line twice.
 final class SystemSpeaker: Speaker {
     private let synthesizer = AVSpeechSynthesizer()
-    private let voice: AVSpeechSynthesisVoice?
+    private let lock = NSLock()
+    private var chosenVoice: AVSpeechSynthesisVoice?
+    private var sessionReady = false
 
+    /// Looking through the installed voices can take a moment, so it happens in the background
+    /// instead of delaying the app's first screen.
     init() {
-        Self.configurePlayback()
-        voice = Self.bestVoice()
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let voice = Self.bestVoice()
+            guard let self else { return }
+            self.lock.lock()
+            self.chosenVoice = voice
+            self.lock.unlock()
+        }
+    }
+
+    private var voice: AVSpeechSynthesisVoice? {
+        lock.lock()
+        defer { lock.unlock() }
+        return chosenVoice ?? AVSpeechSynthesisVoice(language: "en-US")
     }
 
     /// Spoken-audio playback that plays even with the ring switch silenced and lowers other audio while speaking.
@@ -39,6 +54,10 @@ final class SystemSpeaker: Speaker {
                 UIAccessibility.post(notification: .announcement, argument: text)
             }
             return
+        }
+        if !sessionReady {
+            Self.configurePlayback()
+            sessionReady = true
         }
         synthesizer.stopSpeaking(at: .immediate)
         let utterance = AVSpeechUtterance(string: text)

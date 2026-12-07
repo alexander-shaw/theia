@@ -3,7 +3,7 @@ import XCTest
 
 final class RoutePlannerTests: XCTestCase {
     private func bundled() throws -> Building {
-        try BuildingLoader.load(bundle: Bundle(for: EventLog.self))
+        try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self))
     }
 
     private func route(_ result: RouteResult, file: StaticString = #filePath, line: UInt = #line) -> Route? {

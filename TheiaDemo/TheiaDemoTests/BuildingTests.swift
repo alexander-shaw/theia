@@ -3,7 +3,7 @@ import XCTest
 
 final class BuildingTests: XCTestCase {
     private func bundled() throws -> Building {
-        try BuildingLoader.load(bundle: Bundle(for: EventLog.self))
+        try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self))
     }
 
     func testBundledBuildingLoadsAndValidates() throws {

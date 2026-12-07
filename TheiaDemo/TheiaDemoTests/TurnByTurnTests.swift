@@ -7,7 +7,7 @@ final class TurnByTurnTests: XCTestCase {
     private func makeModel() throws -> (DemoModel, RecordingSpeaker) {
         let speaker = RecordingSpeaker()
         let model = DemoModel(
-            building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)),
+            building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)),
             speaker: speaker,
             radioProfile: .noiseless
         )
@@ -62,7 +62,7 @@ final class TurnByTurnTests: XCTestCase {
     }
 
     func testSimpleModeHasNoFineProgress() throws {
-        let model = DemoModel(building: try BuildingLoader.load(bundle: Bundle(for: EventLog.self)))
+        let model = DemoModel(building: try BuildingLoader.load(named: "building-classic", bundle: Bundle(for: EventLog.self)))
         model.startNavigation(to: "room303")
         model.simulator.move(.north)
         XCTAssertNil(model.navProgress)
