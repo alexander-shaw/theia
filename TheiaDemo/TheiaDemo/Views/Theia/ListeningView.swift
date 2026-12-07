@@ -27,7 +27,7 @@ struct ListeningView: View {
             ],
             audio: .listening(hint: "Say a room name."),
             onRepeat: { model.say("Say a room name, for example Room 303.") },
-            onEmergency: { model.log.record(.user, "Emergency help pressed") }
+            onEmergency: { model.openEmergencyHelp() }
         )
         .onAppear { listener.start() }
         .onDisappear { _ = listener.stop() }

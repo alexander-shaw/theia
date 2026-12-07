@@ -139,4 +139,35 @@ final class DemoModelTests: XCTestCase {
         model.setSignal(available: true)
         XCTAssertEqual(model.navState, .navigating(destinationID: "room303"))
     }
+
+    func testSimulateFallShowsAlertAndEscalatesAfterThirtyTicks() throws {
+        let model = try makeModel()
+        model.simulateFall()
+        XCTAssertEqual(model.emergency, .fallAlert)
+        XCTAssertEqual(model.fallSecondsLeft, 30)
+        for _ in 0..<30 { model.advanceFallCountdown() }
+        XCTAssertEqual(model.emergency, .phone(reason: "No response in 30 seconds"))
+        model.closeEmergency()
+        XCTAssertNil(model.emergency)
+    }
+
+    func testImOkayCancelsFallAlert() throws {
+        let model = try makeModel()
+        model.simulateFall()
+        model.imOkay()
+        XCTAssertNil(model.emergency)
+        XCTAssertEqual(model.lastSpoken, "Glad you are okay. Alert cancelled.")
+    }
+
+    func testEmergencyHelpToPhoneAndBack() throws {
+        let model = try makeModel()
+        model.startNavigation(to: "room303")
+        model.openEmergencyHelp()
+        XCTAssertEqual(model.emergency, .help)
+        model.callForHelp()
+        XCTAssertEqual(model.emergency, .phone(reason: "Call for help pressed"))
+        model.closeEmergency()
+        XCTAssertNil(model.emergency)
+        XCTAssertEqual(model.navState, .navigating(destinationID: "room303"))
+    }
 }

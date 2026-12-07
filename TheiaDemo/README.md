@@ -22,6 +22,8 @@ Theia is an iPhone app. On the iPhone Simulator the two views are tabs (**Theia*
 3. Switch between the **Theia** and **Presenter** tabs at the bottom of the screen.
 4. Make sure **I/O > Keyboard > Connect Hardware Keyboard** is on in the Simulator, so the Mac's arrow keys reach the app.
 5. **Arrow keys** walk the simulated person one cell at a time. If they stop responding after tapping a button, press **Enable keyboard** in the presenter controls. The on-screen arrow pad does the same thing.
+6. Press **F** (or **Simulate fall**) to trigger the fall alert.
+7. Turn off **Beacon signal** to simulate signal loss.
 
 Run the tests with **Cmd+U**. Every pull request that touches this folder is also built and tested on a GitHub macOS runner (`.github/workflows/theia-demo.yml`).
 
@@ -53,6 +55,6 @@ TheiaDemo/
 | 9 | Voice destination and recovery | Done |
 | 10 | Obstacle guidance | Done |
 | 11 | Signal loss and recovery | Done |
-| 12 | Emergency help and fall alert | Planned |
+| 12 | Emergency help and fall alert | Done |
 | 13 | Accessibility pass | Planned |
 | 14 | Scenario walkthroughs and limitations | Planned |

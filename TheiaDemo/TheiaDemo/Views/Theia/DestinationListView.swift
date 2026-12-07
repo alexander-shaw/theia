@@ -33,7 +33,7 @@ struct DestinationListView: View {
                 model.log.record(.user, "Repeat pressed")
                 model.say("Choose a room. \(rooms.count) rooms available.")
             },
-            onEmergency: { model.log.record(.user, "Emergency help pressed") }
+            onEmergency: { model.openEmergencyHelp() }
         )
     }
 

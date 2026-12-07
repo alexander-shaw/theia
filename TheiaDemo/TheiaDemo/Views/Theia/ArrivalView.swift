@@ -20,7 +20,7 @@ struct ArrivalView: View {
             ],
             audio: .speaking(hint: "Say a button name."),
             onRepeat: { model.repeatInstruction() },
-            onEmergency: { model.log.record(.user, "Emergency help pressed") }
+            onEmergency: { model.openEmergencyHelp() }
         )
     }
 }

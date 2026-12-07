@@ -9,20 +9,24 @@ extension Notification.Name {
 /// A tiny invisible view that receives hardware arrow key presses and reports them as directions.
 struct KeyCaptureView: UIViewRepresentable {
     let onArrow: (WalkSimulator.Direction) -> Void
+    var onFall: (() -> Void)? = nil
 
     func makeUIView(context: Context) -> KeyCaptureUIView {
         let view = KeyCaptureUIView()
         view.onArrow = onArrow
+        view.onFall = onFall
         return view
     }
 
     func updateUIView(_ uiView: KeyCaptureUIView, context: Context) {
         uiView.onArrow = onArrow
+        uiView.onFall = onFall
     }
 }
 
 final class KeyCaptureUIView: UIView {
     var onArrow: ((WalkSimulator.Direction) -> Void)?
+    var onFall: (() -> Void)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -62,6 +66,7 @@ final class KeyCaptureUIView: UIView {
             case .keyboardDownArrow: onArrow?(.south)
             case .keyboardLeftArrow: onArrow?(.west)
             case .keyboardRightArrow: onArrow?(.east)
+            case .keyboardF: onFall?()
             default: unhandled.insert(press)
             }
         }
