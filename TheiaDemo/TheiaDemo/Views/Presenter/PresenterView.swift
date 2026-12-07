@@ -5,6 +5,11 @@ struct PresenterView: View {
     @EnvironmentObject private var log: EventLog
     @EnvironmentObject private var model: DemoModel
 
+    private var theiaThinks: String {
+        let place = model.theiaEstimate?.description ?? "Unknown"
+        return "Theia thinks: \(place) — \(model.theiaStatus.label)"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -15,14 +20,21 @@ struct PresenterView: View {
                 SimulatedBadge()
             }
 
-            PresenterFloorPlan(building: model.building, simulator: model.simulator)
+            PresenterFloorPlan(model: model, simulator: model.simulator)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             FloorPlanLegend()
 
+            Text(theiaThinks)
+                .font(.callout.weight(.semibold))
+                .accessibilityLabel(theiaThinks)
+
             ScrollView {
-                SimulatorControlsView(building: model.building, simulator: model.simulator)
+                VStack(alignment: .leading, spacing: 8) {
+                    SignalControlsView(model: model)
+                    SimulatorControlsView(building: model.building, simulator: model.simulator)
+                }
             }
-            .frame(maxHeight: 190)
+            .frame(maxHeight: 230)
 
             EventLogView(entries: log.entries)
                 .frame(height: 140)
@@ -32,19 +44,38 @@ struct PresenterView: View {
     }
 }
 
-/// Floor plan wired to the simulator. A separate view so it observes the simulator directly.
+/// Floor plan wired to the simulator and the model. A separate view so it observes both directly.
 struct PresenterFloorPlan: View {
-    let building: Building
+    @ObservedObject var model: DemoModel
     @ObservedObject var simulator: WalkSimulator
 
     var body: some View {
         FloorPlanView(
-            building: building,
+            building: model.building,
             person: simulator.position,
-            estimated: nil,
+            estimated: model.theiaEstimate?.point,
             route: simulator.autoPath,
-            activeBeaconIDs: []
+            activeBeaconIDs: model.activeBeaconIDs
         )
+    }
+}
+
+/// Presenter controls for the simulated beacon signal.
+struct SignalControlsView: View {
+    @ObservedObject var model: DemoModel
+
+    var body: some View {
+        HStack {
+            Toggle("Beacon signal", isOn: Binding(
+                get: { model.emitter.signalAvailable },
+                set: { model.setSignal(available: $0) }
+            ))
+            .accessibilityLabel("Beacon signal")
+            Button("Inject unknown beacon") { model.injectUnknownBeacon() }
+                .buttonStyle(.bordered)
+                .font(.callout)
+                .accessibilityLabel("Inject unknown beacon")
+        }
     }
 }
 
