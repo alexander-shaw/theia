@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// Presenter simulation pane: floor plan, simulation controls and the event log.
-/// The floor plan and controls are filled in by later checkpoints.
 struct PresenterView: View {
     @EnvironmentObject private var log: EventLog
+    @EnvironmentObject private var model: DemoModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -15,10 +15,9 @@ struct PresenterView: View {
                 SimulatedBadge()
             }
 
-            RoundedRectangle(cornerRadius: 6)
-                .stroke(Color.secondary, style: StrokeStyle(lineWidth: 2, dash: [6]))
-                .overlay(Text("Floor plan").font(.headline).foregroundStyle(.secondary))
+            FloorPlanView(building: model.building, person: nil, estimated: nil, route: [], activeBeaconIDs: [])
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            FloorPlanLegend()
 
             EventLogView(entries: log.entries)
                 .frame(height: 220)

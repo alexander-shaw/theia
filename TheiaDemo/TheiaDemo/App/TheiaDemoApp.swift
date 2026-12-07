@@ -4,13 +4,14 @@ import SwiftUI
 /// All positioning, beacon, obstacle and emergency behaviour in this app is simulated.
 @main
 struct TheiaDemoApp: App {
-    @StateObject private var eventLog = EventLog()
+    @StateObject private var model = DemoModel.live()
 
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environmentObject(eventLog)
-                .onAppear { eventLog.record(.system, "Demo started. All location data is simulated.") }
+                .environmentObject(model)
+                .environmentObject(model.log)
+                .onAppear { model.log.record(.system, "Demo started. All location data is simulated.") }
         }
     }
 }
