@@ -64,7 +64,23 @@ struct SimulatorControlsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Steps: \(simulator.stepCount)  Position: (\(simulator.position.x), \(simulator.position.y))  Facing: \(simulator.heading.rawValue)")
                         .font(.callout.monospacedDigit())
-                    Text("Keys: arrows or W A S D walk, F fall, L beacon signal, R repeat")
+                    if let floor = building.floor(at: simulator.position) {
+                        Text("On \(floor.name)").font(.callout.weight(.semibold))
+                    }
+                    if let ride = building.transitionTarget(from: simulator.position) {
+                        Button {
+                            simulator.ride()
+                        } label: {
+                            let floor = building.floor(at: ride.to)?.name ?? "other floor"
+                            Label(
+                                ride.kind == .elevator ? "Ride elevator to \(floor) (E)" : "Take stairs to \(floor) (E)",
+                                systemImage: ride.kind == .elevator ? "arrow.up.arrow.down.square.fill" : "figure.stairs"
+                            )
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .font(.callout.weight(.semibold))
+                    }
+                    Text("Keys: arrows or W A S D walk, E elevator or stairs, F fall, L beacon signal, R repeat")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

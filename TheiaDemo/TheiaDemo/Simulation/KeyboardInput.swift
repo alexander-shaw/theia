@@ -13,6 +13,8 @@ enum DemoKey: Equatable, Sendable {
     case fall
     case toggleSignal
     case repeatInstruction
+    /// Ride the elevator or take the stairs (E).
+    case ride
 }
 
 /// Receives keys from two independent sources and passes each press on once:
@@ -65,6 +67,7 @@ final class KeyRouter {
         case .keyF: return .fall
         case .keyL: return .toggleSignal
         case .keyR: return .repeatInstruction
+        case .keyE: return .ride
         default: return nil
         }
     }
@@ -78,6 +81,7 @@ final class KeyRouter {
         case .keyboardF: return .fall
         case .keyboardL: return .toggleSignal
         case .keyboardR: return .repeatInstruction
+        case .keyboardE: return .ride
         default: return nil
         }
     }

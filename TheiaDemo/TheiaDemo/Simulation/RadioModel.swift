@@ -3,6 +3,9 @@ import Foundation
 /// Simulated radio environment. Lives on the simulation side, so it may use the true position.
 /// Theia only ever sees the `BeaconScan` it produces.
 struct RadioModel {
+    /// Extra loss, in dB, when the beacon is on another floor.
+    static let floorLoss = 40.0
+
     let building: Building
     var profile: RadioProfile
 
@@ -36,7 +39,9 @@ struct RadioModel {
         let meters = (dx * dx + dy * dy).squareRoot() * profile.metersPerCell
         let walls = Double(wallCells(from: beacon.point, to: p))
         let loss = min(profile.maxWallLoss, profile.wallLossPerCell * walls)
-        return profile.rssi(atMeters: meters) - loss
+        // A concrete floor between beacon and phone blocks most of the signal.
+        let floorLoss = building.floor(at: beacon.point) != building.floor(at: p) ? Self.floorLoss : 0
+        return profile.rssi(atMeters: meters) - loss - floorLoss
     }
 
     /// A scan at a cell with Gaussian noise drawn from `rng`. Strongest first, ties by id.

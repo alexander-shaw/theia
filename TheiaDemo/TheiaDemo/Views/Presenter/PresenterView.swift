@@ -152,16 +152,30 @@ struct PresenterFloorPlan: View {
     @ObservedObject var simulator: WalkSimulator
 
     var body: some View {
-        ZStack {
+        // Shows the floor the person is on; it switches by itself after an elevator or stairs ride.
+        let viewport = model.building.viewport(for: simulator.position)
+        let floor = model.building.floor(at: simulator.position)
+        ZStack(alignment: .topLeading) {
             FloorPlanView(
                 building: model.building,
                 person: simulator.position,
                 estimated: model.theiaEstimate?.point,
                 route: model.navState.isNavigating ? model.navRouteCells : simulator.autoPath,
-                activeBeaconIDs: model.activeBeaconIDs
+                activeBeaconIDs: model.activeBeaconIDs,
+                viewport: viewport
             )
             if model.usesRadio {
-                SignalOverlayView(monitor: model.monitor, building: model.building)
+                SignalOverlayView(monitor: model.monitor, building: model.building, viewport: viewport)
+            }
+            if let floor {
+                Label(floor.name, systemImage: "building.2")
+                    .font(.callout.weight(.heavy))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(TheiaTheme.ink))
+                    .padding(8)
+                    .accessibilityLabel("Showing \(floor.name)")
             }
         }
     }

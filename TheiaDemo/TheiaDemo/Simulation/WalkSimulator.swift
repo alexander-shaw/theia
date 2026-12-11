@@ -61,6 +61,22 @@ final class WalkSimulator: ObservableObject {
         return true
     }
 
+    /// Rides the elevator or takes the stairs when the person stands at one, arriving at the other floor.
+    @discardableResult
+    func ride() -> Bool {
+        guard let target = building.transitionTarget(from: position) else {
+            log.record(.user, "No elevator or stairs here")
+            return false
+        }
+        position = target.to
+        stepCount += 1
+        let floor = building.floor(at: target.to)?.name ?? "the other floor"
+        let what = target.kind == .elevator ? "elevator" : "stairs"
+        log.record(.user, "Took the \(what) to \(floor), now at (\(target.to.x), \(target.to.y))")
+        onStep?(target.to)
+        return true
+    }
+
     func reset(to locationID: String) {
         guard let location = building.location(locationID) else { return }
         stopTimer()
@@ -86,6 +102,15 @@ final class WalkSimulator: ObservableObject {
         guard let next = autoPath.first else {
             stopAutoWalking()
             return false
+        }
+        if let target = building.transitionTarget(from: position), target.to == next {
+            ride()
+            autoPath.removeFirst()
+            if autoPath.isEmpty, isAutoWalking {
+                log.record(.system, "Auto-walk finished")
+                stopAutoWalking()
+            }
+            return true
         }
         let dx = next.x - position.x
         let dy = next.y - position.y
@@ -160,7 +185,9 @@ final class WalkSimulator: ObservableObject {
             let current = queue[head]
             head += 1
             if current == goal { break }
-            for next in current.neighbors4 where building.isWalkable(next) && !visited.contains(next) {
+            var options = current.neighbors4.filter { building.isWalkable($0) }
+            if let ride = building.transitionTarget(from: current) { options.append(ride.to) }
+            for next in options where !visited.contains(next) {
                 visited.insert(next)
                 parent[next] = current
                 queue.append(next)

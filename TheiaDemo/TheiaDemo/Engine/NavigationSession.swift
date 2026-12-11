@@ -138,7 +138,9 @@ final class NavigationSession {
         // Progress only moves forward, so one noisy fix cannot send the person back.
         progressIndex = max(progressIndex, recentIndices.min() ?? bestIndex)
 
-        let decisionIndex = route.cells.firstIndex(of: instruction.decisionPoint) ?? (route.cells.count - 1)
+        let decisionIndex = instruction.decisionPoint == start
+            ? -1
+            : (route.cells.firstIndex(of: instruction.decisionPoint) ?? (route.cells.count - 1))
         let stepsToTurn = max(0, decisionIndex - progressIndex)
         progress = Progress(
             stepsToTurn: stepsToTurn,
@@ -147,6 +149,27 @@ final class NavigationSession {
             total: route.cells.count,
             offRouteSteps: bestDistance
         )
+
+        if instruction.turn == .floorChange {
+            if progressIndex > decisionIndex {
+                // The ride is done: say the new floor and the next direction from here.
+                let floorText = building.floor(at: cell).map { "You are on \($0.name)." } ?? ""
+                plannedText = nil
+                let outputs = plan(from: cell, destinationID: destinationID, isReplan: true)
+                return outputs.map { output in
+                    if case .speak(let text) = output, !floorText.isEmpty { return .speak("\(floorText) \(text)") }
+                    return output
+                }
+            }
+            if stepsToTurn == 0, warnedDecisionPoint != instruction.decisionPoint {
+                warnedDecisionPoint = instruction.decisionPoint
+                if let ride = building.transitionTarget(from: instruction.decisionPoint),
+                   let next = route.cells.dropFirst(max(0, decisionIndex + 1)).first, ride.to == next {
+                    return [.speak(generator.rideText(ride.kind, from: instruction.decisionPoint, to: ride.to))]
+                }
+            }
+            return []
+        }
 
         guard instruction.turn == .left || instruction.turn == .right else { return [] }
         if stepsToTurn == 0 {
