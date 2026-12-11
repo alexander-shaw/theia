@@ -159,6 +159,29 @@ final class LiveScenarioTests: XCTestCase {
         XCTAssertEqual(model.navState, .arrived(destinationID: "room102"), "\(said)")
     }
 
+    /// The presenter may press keys faster than Theia scans: the turn hint must not depend on key speed.
+    func testScenario4TurnAroundHintAtAnyKeySpeed() throws {
+        for scansPerPress in 0...3 {
+            for eastSteps in [3, 4, 6] {
+                let (model, speaker) = try liveModel()
+                reset(model, to: "room302")
+                model.startNavigation(to: "room102")
+                for _ in 0..<5 {
+                    model.handleKey(.walk(.south))
+                    for _ in 0..<scansPerPress { model.scanNow() }
+                }
+                for _ in 0..<eastSteps {
+                    model.handleKey(.walk(.east))
+                    for _ in 0..<scansPerPress { model.scanNow() }
+                }
+                for _ in 0..<10 { model.scanNow() }
+                let label = "scans \(scansPerPress), east \(eastSteps): \(speaker.spoken)"
+                let offRoute = try XCTUnwrap(speaker.spoken.firstIndex(of: "Off route. Recalculating."), label)
+                XCTAssertTrue(speaker.spoken[offRoute + 1].hasPrefix("Turn around. Walk"), label)
+            }
+        }
+    }
+
     func testScenario4WrongRoomAndSignalLossStillArrive() throws {
         let (model, speaker) = try liveModel()
         reset(model, to: "room302")

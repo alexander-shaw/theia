@@ -122,7 +122,10 @@ final class NavigationSession {
             guard offRouteCount >= Self.offRouteUpdates else { return [] }
             offRouteCount = 0
             plannedText = nil
-            let heading = walkingHeading()
+            // Which way the person walked off the route: from the nearest route cell to where they are now.
+            // This holds however fast the presenter presses keys; the recent-fix heading is the fallback.
+            let leftFrom = bestIndex >= 0 ? route.cells[bestIndex] : start
+            let heading = Self.dominantDirection(from: leftFrom, to: cell) ?? walkingHeading()
             let replanned = plan(from: cell, destinationID: destinationID, isReplan: true)
             // The new route usually starts back the way the person came: say which way to face first.
             let facing = turnText(from: heading)
@@ -311,9 +314,14 @@ final class NavigationSession {
 
     /// The grid direction the person has been walking, from recent fine positions; nil when unclear.
     private func walkingHeading() -> GridPoint? {
-        guard let last = recentCells.last, let first = recentCells.first, first != last else { return nil }
-        let dx = last.x - first.x
-        let dy = last.y - first.y
+        guard let last = recentCells.last, let first = recentCells.first else { return nil }
+        return Self.dominantDirection(from: first, to: last)
+    }
+
+    /// The unit grid step along the larger axis of the move from one cell to another; nil when there is no clear axis.
+    private static func dominantDirection(from a: GridPoint, to b: GridPoint) -> GridPoint? {
+        let dx = b.x - a.x
+        let dy = b.y - a.y
         if abs(dx) > abs(dy) { return GridPoint(x: dx > 0 ? 1 : -1, y: 0) }
         if abs(dy) > abs(dx) { return GridPoint(x: 0, y: dy > 0 ? 1 : -1) }
         return nil
