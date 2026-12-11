@@ -36,6 +36,14 @@ enum TheiaTheme {
         if t.hasPrefix("i'm okay") { return "checkmark" }
         if t.hasPrefix("find location") { return "location.magnifyingglass" }
         if t.hasPrefix("say") { return "quote.bubble" }
+        if t == "settings" { return "gearshape.fill" }
+        if t.hasPrefix("english") { return "globe" }
+        if ["steps", "feet", "meters"].contains(t) { return "ruler" }
+        if t.hasPrefix("save") { return "checkmark.circle.fill" }
+        if t.hasPrefix("change") { return "pencil" }
+        if t.hasPrefix("remove") { return "person.crop.circle.badge.minus" }
+        if t.hasPrefix("close settings") { return "xmark" }
+        if t.hasPrefix("fill in") { return "person.crop.circle.badge.plus" }
         return "chevron.right"
     }
 }

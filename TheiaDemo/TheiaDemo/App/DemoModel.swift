@@ -37,6 +37,10 @@ final class DemoModel: ObservableObject {
     /// Where the user's settings are kept: on this device only (NFR-04, NFR-10).
     let settingsStore: SettingsStore
     @Published private(set) var settings: UserSettings
+    /// The Settings screens, while they are open.
+    private var setupFlow: SetupFlow?
+    @Published private(set) var setupStep: SetupFlow.Step?
+    @Published private(set) var setupDraft: UserSettings = .firstRun
     private var fallTimer: Timer?
 
     /// Simulated radio environment. nil means the simple proximity mode (beacon IDs only, no signal strengths).
@@ -110,7 +114,15 @@ final class DemoModel: ObservableObject {
     static func live() -> DemoModel {
         do {
             let building = try BuildingLoader.load()
-            let model = DemoModel(building: building, speaker: SystemSpeaker(), radioProfile: .standard)
+            let store = DeviceSettingsStore()
+            // Launch with -resetSettings to start from a fresh install (first-run screens).
+            if ProcessInfo.processInfo.arguments.contains("-resetSettings") { store.erase() }
+            let model = DemoModel(
+                building: building,
+                speaker: SystemSpeaker(),
+                radioProfile: .standard,
+                settingsStore: store
+            )
             model.keys.onKey = { [weak model] key in model?.handleKey(key) }
             model.keys.start()
             model.startScanning()
@@ -135,6 +147,71 @@ final class DemoModel: ObservableObject {
         settingsStore.save(next)
         navigation.units = next.units
         speaker.setLanguage(next.language.rawValue)
+    }
+
+    // MARK: Settings: language, distances and emergency contact
+
+    /// Opens Settings at the review of the saved settings.
+    func openSettings() {
+        log.record(.user, "Settings opened")
+        let flow = SetupFlow(settings: settings)
+        setupFlow = flow
+        performSetup([.speak(flow.prompt)])
+    }
+
+    func setupLanguage(_ language: AppLanguage) {
+        log.record(.user, "Language: \(language.label)")
+        performSetup(setupFlow?.chooseLanguage(language) ?? [])
+    }
+
+    func setupUnits(_ units: DistanceUnit) {
+        log.record(.user, "Units: \(units.label)")
+        performSetup(setupFlow?.chooseUnits(units) ?? [])
+    }
+
+    func setupContact(name: String, phone: String) {
+        log.record(.user, "Save contact pressed")
+        performSetup(setupFlow?.saveContact(name: name, phone: phone) ?? [])
+    }
+
+    func setupClearContact() {
+        log.record(.user, "Remove contact pressed")
+        performSetup(setupFlow?.clearContact() ?? [])
+    }
+
+    func setupEdit(_ step: SetupFlow.Step) {
+        log.record(.user, "Change setting pressed")
+        performSetup(setupFlow?.edit(step) ?? [])
+    }
+
+    /// Saves the reviewed settings on this device and closes Settings.
+    func setupSave() {
+        guard let result = setupFlow?.finish() else { return }
+        log.record(.user, "Save settings pressed")
+        updateSettings { $0 = result }
+        setupFlow = nil
+        performSetup([.log("Settings saved on this device"), .speak("Settings saved on this device. \(NavigationSession.idleText)")])
+    }
+
+    /// Closes Settings without saving.
+    func setupCancel() {
+        guard setupFlow != nil else { return }
+        log.record(.user, "Close settings pressed")
+        setupFlow = nil
+        performSetup([.speak("Settings unchanged.")])
+    }
+
+    /// Repeats the current Settings prompt.
+    func repeatSetupPrompt() {
+        guard let flow = setupFlow else { return }
+        say(flow.prompt)
+    }
+
+    private func performSetup(_ outputs: [NavigationSession.Output]) {
+        perform(outputs)
+        let step = setupFlow?.step
+        if setupStep != step { setupStep = step }
+        if let draft = setupFlow?.draft, draft != setupDraft { setupDraft = draft }
     }
 
     // MARK: Simulation controls
@@ -309,7 +386,7 @@ final class DemoModel: ObservableObject {
     /// Handles what the person said (or typed as simulated voice) on the listening screen.
     func handleSpokenText(_ text: String) {
         let heard = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        log.record(.user, heard.isEmpty ? "Heard nothing" : "Heard: \"\(heard)\"")
+        log.record(.user, heard.isEmpty ? "Heard nothing" : "Heard: \"\(redacted(heard))\"")
         switch matcher.match(heard) {
         case .destination(let id):
             let name = building.location(id)?.name ?? id
@@ -340,7 +417,7 @@ final class DemoModel: ObservableObject {
     /// Voice commands while navigating, from the Mac microphone or simulated voice buttons.
     func handleNavigationVoice(_ text: String) {
         let heard = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        log.record(.user, heard.isEmpty ? "Heard nothing" : "Voice command: \"\(heard)\"")
+        log.record(.user, heard.isEmpty ? "Heard nothing" : "Voice command: \"\(redacted(heard))\"")
         switch matcher.match(heard) {
         case .command(.repeatLast):
             repeatInstruction()
@@ -426,6 +503,11 @@ final class DemoModel: ObservableObject {
                 .speak(FallAlert.handoffText),
             ])
         }
+        if settings.contact != nil {
+            log.record(.emergency, "Opening Phone with the saved emergency contact (simulated, no call placed)")
+        } else {
+            log.record(.emergency, "Opening Phone with no emergency contact (simulated, no call placed)")
+        }
         stopFallTimer()
         emergency = .phone(reason: reason)
     }
@@ -509,12 +591,24 @@ final class DemoModel: ObservableObject {
             case .speak(let text):
                 speaker.speak(text)
                 lastSpoken = text
-                log.record(.speech, "Theia says: \(text)")
+                log.record(.speech, "Theia says: \(redacted(text))")
             case .log(let text):
-                log.record(.navigation, text)
+                log.record(.navigation, redacted(text))
             }
         }
         refreshNavigation()
+    }
+
+    /// The presenter's event log never shows the emergency contact's name or number (data minimization,
+    /// NFR-10), even when Theia speaks the name aloud.
+    private func redacted(_ text: String) -> String {
+        var result = text
+        for contact in [settings.contact, setupFlow?.draft.contact].compactMap({ $0 }) {
+            for value in [contact.name, contact.phone] where !value.isEmpty {
+                result = result.replacingOccurrences(of: value, with: "[emergency contact]")
+            }
+        }
+        return result
     }
 
     /// Assigns only changed values, so unchanged state does not redraw the screens.

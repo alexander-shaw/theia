@@ -11,7 +11,7 @@ struct EmergencyHelpView: View {
             tone: .alert,
             cardLabel: "Need help?",
             headline: "Call for help?",
-            detail: "Theia opens the Phone app with your emergency contact. You complete the call. (Simulated: no real call is placed.)",
+            detail: "Theia opens the Phone app with \(model.settings.contact?.name ?? "no contact set"). You complete the call. (Simulated: no real call is placed.)",
             actions: [
                 TheiaAction(title: "Call for help") { model.callForHelp() },
                 TheiaAction(title: "Go back") { model.closeEmergency() },

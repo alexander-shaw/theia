@@ -55,28 +55,18 @@ struct EmergencyContact: Codable, Equatable, Sendable {
 
 /// The user's preferences. Stored on this device only and never sent anywhere (NFR-04, NFR-10).
 struct UserSettings: Codable, Equatable, Sendable {
-    /// The user has heard or read the prototype, privacy and HIPAA disclaimer (FR-17).
+    /// The user has acknowledged the prototype, privacy and HIPAA disclaimer shown on first launch.
     var disclaimerAccepted = false
-    /// First-time setup has been finished at least once (FR-16).
-    var setupComplete = false
-    /// The user agreed that a caretaker helped with setup. Recorded so the user can see it on review.
-    var caretakerAssisted = false
     var language: AppLanguage = .englishUS
     var units: DistanceUnit = .steps
     var contact: EmergencyContact?
-    /// Use the motion sensors to start the fall alert (FR-21). Falls can still be simulated.
-    var motionFallDetection = true
-    /// Vibrate on turns, arrival, obstacles, signal loss and the fall alert (FR-22).
-    var haptics = true
 
-    /// Settings for a fresh install: nothing accepted, nothing set up.
+    /// Settings for a fresh install: the disclaimer has not been acknowledged yet.
     static let firstRun = UserSettings()
 
-    /// Settings with the first-run screens already done, used by the unit tests and the presenter's shortcuts.
+    /// Settings with the disclaimer acknowledged and a demo contact, used by the unit tests.
     static let configured = UserSettings(
         disclaimerAccepted: true,
-        setupComplete: true,
-        caretakerAssisted: false,
         language: .englishUS,
         units: .steps,
         contact: EmergencyContact(name: "Sam Rivera", phone: "555-0100")

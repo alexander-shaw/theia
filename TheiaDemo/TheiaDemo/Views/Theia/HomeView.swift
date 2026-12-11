@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Home screen (WRS 4.1.1). Emergency help arrives in a later checkpoint.
+/// Home screen (WRS 4.1.1).
 struct HomeView: View {
     @EnvironmentObject private var model: DemoModel
 
@@ -17,6 +17,7 @@ struct HomeView: View {
                     model.log.record(.user, "Browse rooms pressed")
                     model.page = .destinations
                 },
+                TheiaAction(title: "Settings") { model.openSettings() },
             ],
             audio: .listening(hint: "Say a button name."),
             onRepeat: { model.repeatInstruction() },
