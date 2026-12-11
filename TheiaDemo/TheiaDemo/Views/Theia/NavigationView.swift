@@ -39,7 +39,7 @@ struct TheiaNavigationView: View {
     private var cardContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let progress = model.navProgress {
-                TurnProgressView(progress: progress)
+                TurnProgressView(progress: progress, units: model.settings.units)
             }
             if listening {
                 VoiceCommandPanel(listener: listener) { phrase in finish(with: phrase) }
@@ -104,6 +104,7 @@ struct VoiceCommandPanel: View {
 /// Shape and text carry the meaning, not color (NFR-02).
 struct TurnProgressView: View {
     let progress: NavigationSession.Progress
+    var units: DistanceUnit = .steps
 
     private var symbol: String {
         if progress.offRouteSteps >= NavigationSession.offRouteSteps { return "arrow.triangle.2.circlepath" }
@@ -118,7 +119,7 @@ struct TurnProgressView: View {
 
     private var countdown: String {
         if progress.offRouteSteps >= NavigationSession.offRouteSteps { return "Off route. Checking your position." }
-        let steps = progress.stepsToTurn == 1 ? "1 step" : "\(progress.stepsToTurn) steps"
+        let steps = units.phrase(steps: progress.stepsToTurn)
         switch progress.turn {
         case .left, .right:
             return progress.stepsToTurn == 0 ? "Turn \(progress.turn.rawValue) now" : "Turn \(progress.turn.rawValue) in \(steps)"

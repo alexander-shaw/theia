@@ -47,7 +47,11 @@ final class NavigationSession {
 
     let building: Building
     private let planner: RoutePlanner
-    private let generator: InstructionGenerator
+    private var generator: InstructionGenerator
+    /// How spoken distances are given. Takes effect from the next instruction.
+    var units: DistanceUnit = .steps {
+        didSet { generator.units = units }
+    }
 
     private(set) var state: State = .idle
     private(set) var currentInstruction: RouteInstruction?
@@ -184,7 +188,7 @@ final class NavigationSession {
         }
         if stepsToTurn <= Self.turnWarningSteps, warnedDecisionPoint != instruction.decisionPoint, activeObstacle == nil {
             warnedDecisionPoint = instruction.decisionPoint
-            let steps = stepsToTurn == 1 ? "1 step" : "\(stepsToTurn) steps"
+            let steps = units.phrase(steps: stepsToTurn)
             return [.speak("In \(steps), turn \(instruction.turn.rawValue).")]
         }
         return []

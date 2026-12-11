@@ -1,22 +1,39 @@
 import AVFoundation
 import UIKit
 
-/// Speaks with the best installed English voice. When VoiceOver is running the text is announced through
+/// Speaks with the best installed voice for the user's language. When VoiceOver is running the text is announced through
 /// VoiceOver instead, so the user never hears the same line twice.
 final class SystemSpeaker: Speaker {
     private let synthesizer = AVSpeechSynthesizer()
     private let lock = NSLock()
     private var chosenVoice: AVSpeechSynthesisVoice?
     private var sessionReady = false
+    private var language = "en-US"
 
     /// Looking through the installed voices can take a moment, so it happens in the background
     /// instead of delaying the app's first screen.
     init() {
+        chooseVoice(for: "en-US")
+    }
+
+    /// Picks the voice for the user's language setting.
+    func setLanguage(_ code: String) {
+        lock.lock()
+        let changed = code != language
+        language = code
+        lock.unlock()
+        if changed { chooseVoice(for: code) }
+    }
+
+    var isSpeaking: Bool { synthesizer.isSpeaking }
+
+    private func chooseVoice(for code: String) {
         DispatchQueue.global(qos: .utility).async { [weak self] in
-            let voice = Self.bestVoice()
+            let voice = Self.bestVoice(for: code)
             guard let self else { return }
             self.lock.lock()
-            self.chosenVoice = voice
+            // A later language change wins over a slower, earlier lookup.
+            if self.language == code { self.chosenVoice = voice }
             self.lock.unlock()
         }
     }
@@ -24,7 +41,7 @@ final class SystemSpeaker: Speaker {
     private var voice: AVSpeechSynthesisVoice? {
         lock.lock()
         defer { lock.unlock() }
-        return chosenVoice ?? AVSpeechSynthesisVoice(language: "en-US")
+        return chosenVoice ?? AVSpeechSynthesisVoice(language: language)
     }
 
     /// Spoken-audio playback that plays even with the ring switch silenced and lowers other audio while speaking.
@@ -35,15 +52,15 @@ final class SystemSpeaker: Speaker {
         try? session.setActive(true)
     }
 
-    /// An enhanced or premium US English voice when one is installed, otherwise the system default.
-    private static func bestVoice() -> AVSpeechSynthesisVoice? {
+    /// An enhanced or premium voice for the language when one is installed, otherwise the system default.
+    private static func bestVoice(for code: String) -> AVSpeechSynthesisVoice? {
         let better = AVSpeechSynthesisVoice.speechVoices().filter {
-            $0.language == "en-US" && $0.quality != .default
+            $0.language == code && $0.quality != .default
         }
         if let best = better.max(by: { $0.quality.rawValue < $1.quality.rawValue }) {
             return best
         }
-        return AVSpeechSynthesisVoice(language: "en-US")
+        return AVSpeechSynthesisVoice(language: code)
     }
 
     func speak(_ text: String) {

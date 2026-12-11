@@ -34,6 +34,9 @@ final class DemoModel: ObservableObject {
     let matcher: DestinationMatcher
     let keys: KeyRouter
     let fallAlert = FallAlert()
+    /// Where the user's settings are kept: on this device only (NFR-04, NFR-10).
+    let settingsStore: SettingsStore
+    @Published private(set) var settings: UserSettings
     private var fallTimer: Timer?
 
     /// Simulated radio environment. nil means the simple proximity mode (beacon IDs only, no signal strengths).
@@ -73,9 +76,12 @@ final class DemoModel: ObservableObject {
         building: Building,
         log: EventLog = EventLog(),
         speaker: Speaker = RecordingSpeaker(),
-        radioProfile: RadioProfile? = nil
+        radioProfile: RadioProfile? = nil,
+        settingsStore: SettingsStore = InMemorySettingsStore(.configured)
     ) {
         self.building = building
+        self.settingsStore = settingsStore
+        self.settings = settingsStore.load() ?? .firstRun
         self.log = log
         self.speaker = speaker
         self.navigation = NavigationSession(building: building)
@@ -90,6 +96,8 @@ final class DemoModel: ObservableObject {
         self.monitor = SignalMonitor(metersPerCell: profile.metersPerCell)
         self.radioNoise = radioProfile?.noiseSigma ?? 0
         navigation.usesFinePosition = radioProfile != nil
+        navigation.units = settings.units
+        speaker.setLanguage(settings.language.rawValue)
         navigation.fineSmoothing = (radioProfile?.noiseSigma ?? 0) > 0 ? 3 : 1
         // The closure is created in this main-actor initializer, so it runs on the main actor.
         simulator.onStep = { [weak self] point in
@@ -114,6 +122,19 @@ final class DemoModel: ObservableObject {
         } catch {
             fatalError("building.json missing or invalid: \(error)")
         }
+    }
+
+    // MARK: Settings
+
+    /// Changes the settings, saves them on this device and applies them straight away.
+    func updateSettings(_ change: (inout UserSettings) -> Void) {
+        var next = settings
+        change(&next)
+        guard next != settings else { return }
+        settings = next
+        settingsStore.save(next)
+        navigation.units = next.units
+        speaker.setLanguage(next.language.rawValue)
     }
 
     // MARK: Simulation controls
@@ -345,7 +366,7 @@ final class DemoModel: ObservableObject {
         var text = theiaStatus == .lost ? "Your location is not known right now." : "You are near \(place)\(floor)."
         if navState.isNavigating, let instruction = navInstruction {
             if let progress = navProgress, progress.turn == .left || progress.turn == .right, progress.stepsToTurn > 0 {
-                let steps = progress.stepsToTurn == 1 ? "1 step" : "\(progress.stepsToTurn) steps"
+                let steps = navigation.units.phrase(steps: progress.stepsToTurn)
                 text += " Turn \(progress.turn.rawValue) in \(steps)."
             } else {
                 text += " \(instruction)"

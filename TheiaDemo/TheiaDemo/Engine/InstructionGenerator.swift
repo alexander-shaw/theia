@@ -17,6 +17,8 @@ struct RouteInstruction: Equatable {
 /// rides between floors, then the arrival.
 struct InstructionGenerator {
     let building: Building
+    /// How distances are spoken (the user's setting).
+    var units: DistanceUnit = .steps
 
     private struct Run {
         var heading: GridPoint
@@ -131,6 +133,6 @@ struct InstructionGenerator {
     }
 
     private func stepsText(_ count: Int) -> String {
-        count == 1 ? "1 step" : "\(count) steps"
+        units.phrase(steps: count)
     }
 }
