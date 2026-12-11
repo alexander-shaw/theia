@@ -10,14 +10,14 @@ struct FallAlertView: View {
             subtitle: "Simulated fall",
             tone: .alert,
             cardLabel: "Are you okay?",
-            headline: "Calling for help in \(model.fallSecondsLeft) seconds",
-            detail: "Say or tap I'm okay to cancel.",
+            headline: "Opening Phone in \(model.fallSecondsLeft) seconds",
+            detail: "Say or tap I'm okay to cancel. Theia opens the Phone app; you complete the call.",
             actions: [
                 TheiaAction(title: "I'm okay") { model.imOkay() },
                 TheiaAction(title: "Call for help now") { model.callForHelp() },
             ],
             audio: .speaking(hint: "Say I'm okay to cancel."),
-            onRepeat: { model.say("Calling for help in \(model.fallSecondsLeft) seconds.") },
+            onRepeat: { model.say("Opening the phone in \(model.fallSecondsLeft) seconds unless you say I'm okay.") },
             onEmergency: { model.openEmergencyHelp() }
         )
     }

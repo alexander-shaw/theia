@@ -402,7 +402,7 @@ final class DemoModel: ObservableObject {
         } else {
             perform([
                 .log("Emergency handoff: Call for help pressed"),
-                .speak("Opening the phone to call for help."),
+                .speak(FallAlert.handoffText),
             ])
         }
         stopFallTimer()
@@ -419,7 +419,7 @@ final class DemoModel: ObservableObject {
             return
         }
         if case .phone = emergency {
-            log.record(.user, "End call (simulated)")
+            log.record(.user, "Close Phone (simulated)")
         } else {
             log.record(.user, "Back pressed")
         }

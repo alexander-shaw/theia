@@ -24,7 +24,7 @@ enum TheiaTheme {
     static func symbol(for title: String) -> String {
         let t = title.lowercased()
         if t.hasPrefix("call for help") { return "phone.fill" }
-        if t.hasPrefix("end call") { return "phone.down.fill" }
+        if t.hasPrefix("close phone") { return "phone.down.fill" }
         if t.hasPrefix("speak") || t == "voice command" { return "mic.fill" }
         if t == "done speaking" { return "checkmark.bubble.fill" }
         if t.hasPrefix("browse") || t.hasPrefix("choose") { return "list.bullet" }
