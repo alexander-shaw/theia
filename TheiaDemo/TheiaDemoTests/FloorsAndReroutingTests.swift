@@ -242,6 +242,8 @@ final class FloorsAndReroutingTests: XCTestCase {
         XCTAssertFalse(fix.beacons.isEmpty)
         XCTAssertTrue(fix.nearIDs.contains { id in model.building.beacons.first { $0.id == id }?.locationID == "room102" })
         XCTAssertEqual(model.building.floor(at: fix.cell)?.name, "Floor 1")
+        // The radio map knows the room's walls, so the fix lands within a step or two of the person.
+        XCTAssertLessThanOrEqual(fix.cell.manhattan(to: model.simulator.position), 2)
         XCTAssertEqual(model.theiaEstimate?.description, "Room 102")
     }
 }

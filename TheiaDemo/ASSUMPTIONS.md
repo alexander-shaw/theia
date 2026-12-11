@@ -13,7 +13,7 @@ This prototype demonstrates requirements logic, not verified real-world capabili
 
 ## What is implemented
 
-- **Positioning**: Theia scans five times a second, smooths each beacon with a Kalman filter, converts signal strength to distance, trilaterates a position (Levenberg-Marquardt least squares), snaps it to a walkable cell, and picks the nearest beacon with hysteresis. With a noisy radio, a new location must hold for two scans in a row before Theia acts on it. An unknown beacon ID is reported and ignored.
+- **Positioning**: Theia scans five times a second, smooths each beacon with a Kalman filter, converts signal strength to distance, trilaterates a position (Levenberg-Marquardt least squares), matches the signals against a radio map that accounts for walls to pick the walkable cell, and picks the nearest beacon with hysteresis. With a noisy radio, a new location must hold for two scans in a row before Theia acts on it. An unknown beacon ID is reported and ignored.
 - **Routing**: room-to-room routes on the same floor or across floors, through room doors, by the elevator or the stairs, whichever is shorter.
 - **Turn-by-turn guidance**: a step countdown to each turn, a warning three steps before it ("In 3 steps, turn left."), "Turn left now." at the turn, and arrival when Theia's own location estimate reaches the destination.
 - **Rerouting**: about three steps off the route for three updates in a row, Theia says "Off route. Recalculating." and plans a new route from where the person is, including from inside the wrong room.
@@ -54,8 +54,9 @@ This prototype demonstrates requirements logic, not verified real-world capabili
 ## Known limitations
 
 - Not tested with VoiceOver users, and a full VoiceOver walkthrough has not been recorded. Tested with unit tests (on a GitHub macOS runner and locally) and by code review.
-- Directions assume the person faces the direction of travel; Theia does not say which way to face when leaving the elevator.
+- Directions assume the person faces the direction of travel; Theia does not say which way to face when leaving the elevator; the presenter key hint shows the key to press.
 - Obstacle guidance covers one known pillar, approached from the west.
 - Speech recognition in the Simulator depends on the Mac microphone and Apple's speech service; typed input and simulated voice buttons stand in for it. With VoiceOver running, Theia cannot tell when VoiceOver is speaking, so hands-free listening on the fall alert may hear VoiceOver's announcement.
 - The language setting changes the English voice only; spoken text is English.
 - The fall alert is started by the presenter, and the Phone handoff is a mock screen.
+- **Radio map**: real systems record each beacon's signal strength around the building in a site survey. Theia's radio map is instead predicted from the floor plan with the same path loss and wall loss model the simulation uses, without noise. Because of that the match is more accurate than a real survey would be; the noise added to every scan still moves the fix by a step now and then.

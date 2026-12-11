@@ -23,12 +23,16 @@ final class PositionEstimator {
     private let beaconsByID: [String: Beacon]
     private let walkableCells: [GridPoint]
     private var previousPrimary: String?
+    /// Radio map matching (fingerprinting) refines the trilaterated fix; nil uses trilateration alone.
+    private let radioMap: RadioMap?
+    private var lastMatch: RadioMap.Match?
 
     private(set) var lastFix: PositionFix?
     private(set) var lastProcessingMillis: Double = 0
 
-    init(building: Building, profile: RadioProfile = .standard) {
+    init(building: Building, profile: RadioProfile = .standard, useRadioMap: Bool = true) {
         self.building = building
+        self.radioMap = useRadioMap ? RadioMap.shared(for: building, profile: profile) : nil
         self.filter = RSSIFilter(profile: profile)
         var map: [String: Beacon] = [:]
         for beacon in building.beacons { map[beacon.id] = beacon }
@@ -47,6 +51,7 @@ final class PositionEstimator {
         filter.reset()
         lastFix = nil
         previousPrimary = nil
+        lastMatch = nil
     }
 
     /// nil means the scanner is unavailable.
@@ -90,10 +95,21 @@ final class PositionEstimator {
         let nearIDs = proximity(filtered)
         previousPrimary = nearIDs.first
 
+        var point = solution.point
+        var cell = nearestWalkable(to: solution.point)
+        var uncertainty = max(0.3, solution.rmsError)
+        if let radioMap, let match = radioMap.match(filtered, near: lastMatch) {
+            // Walls weaken signals, so trilateration alone can land rooms away; the radio map knows the walls.
+            lastMatch = match
+            point = match.point
+            cell = match.cell
+            uncertainty = max(0.3, match.spreadCells)
+        }
+
         let fix = PositionFix(
-            point: solution.point,
-            cell: nearestWalkable(to: solution.point),
-            uncertaintyCells: max(0.3, solution.rmsError),
+            point: point,
+            cell: cell,
+            uncertaintyCells: uncertainty,
             beacons: filtered,
             nearIDs: nearIDs,
             unknownIDs: unknownIDs

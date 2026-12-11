@@ -9,6 +9,27 @@ enum TheiaPage: Equatable {
     case notUnderstood(String)
 }
 
+/// Presenter help: the key that walks the simulated person along Theia's route.
+/// Theia's spoken left and right are relative to the way the person faces; the arrow keys are screen directions,
+/// so the presenter needs this to walk the route without looking at the map.
+enum PresenterKeyHint: Equatable {
+    case walk(WalkSimulator.Direction)
+    case ride(Connection.Kind)
+    case none
+
+    var text: String {
+        switch self {
+        case .walk(.north): return "Press \u{2191} (Up arrow)"
+        case .walk(.south): return "Press \u{2193} (Down arrow)"
+        case .walk(.west): return "Press \u{2190} (Left arrow)"
+        case .walk(.east): return "Press \u{2192} (Right arrow)"
+        case .ride(.elevator): return "Press E to ride the elevator"
+        case .ride(.stairs): return "Press E to take the stairs"
+        case .none: return ""
+        }
+    }
+}
+
 /// A full-screen emergency screen that takes precedence over navigation and the normal pages.
 enum EmergencyScreen: Equatable {
     case help
@@ -47,7 +68,7 @@ final class DemoModel: ObservableObject {
 
     /// Simulated radio environment. nil means the simple proximity mode (beacon IDs only, no signal strengths).
     private(set) var radio: RadioModel?
-    /// Theia's positioning pipeline: Kalman filter, distance, trilateration, map matching, proximity.
+    /// Theia's positioning pipeline: Kalman filter, distance, trilateration, radio map matching, proximity.
     let positioner: PositionEstimator
     /// Live processing data for the presenter dashboard.
     let monitor: SignalMonitor
@@ -75,6 +96,8 @@ final class DemoModel: ObservableObject {
     @Published private(set) var emergency: EmergencyScreen?
     @Published private(set) var fallSecondsLeft: Int = FallAlert.duration
     @Published private(set) var radioNoise: Double = 0
+    /// Presenter only (uses the true position): the next key along Theia's route.
+    @Published private(set) var keyHint: PresenterKeyHint = .none
 
     /// A changed location must be heard on this many scans in a row before Theia acts on it (noisy radio only).
     static let confirmScans = 2
@@ -288,6 +311,36 @@ final class DemoModel: ObservableObject {
         } else {
             deliver(emitter.read(at: point))
         }
+        updateKeyHint()
+    }
+
+    /// Simulation glue for the presenter: compares the true position with Theia's route.
+    /// On the route, the hint is the next cell of the route; off it, the next cell of the shortest way back.
+    func updateKeyHint() {
+        let hint = computeKeyHint()
+        if hint != keyHint { keyHint = hint }
+    }
+
+    private func computeKeyHint() -> PresenterKeyHint {
+        guard navState.isNavigating, let route = navigation.route, let start = route.points.first,
+              let destinationID = navDestinationID else { return .none }
+        let here = simulator.position
+        let cells = [start] + route.cells
+        var next: GridPoint?
+        if let index = cells.lastIndex(of: here), index + 1 < cells.count {
+            next = cells[index + 1]
+        } else {
+            next = simulator.demoPath(to: destinationID).first
+        }
+        guard let next else { return .none }
+        if let ride = building.transitionTarget(from: here), ride.to == next {
+            return .ride(ride.kind)
+        }
+        let delta = GridPoint(x: next.x - here.x, y: next.y - here.y)
+        if let direction = WalkSimulator.Direction.allCases.first(where: { $0.delta == delta }) {
+            return .walk(direction)
+        }
+        return .none
     }
 
     func injectUnknownBeacon() {
@@ -687,6 +740,7 @@ final class DemoModel: ObservableObject {
         if navObstacle != obstacle { navObstacle = obstacle }
         let progress = navigation.progress
         if navProgress != progress { navProgress = progress }
+        updateKeyHint()
     }
 
     /// The destination of the current navigation, if there is one.

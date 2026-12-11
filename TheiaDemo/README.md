@@ -28,6 +28,7 @@ Routes go from any room to any other, on the same floor or across floors: they l
 3. Rotate the simulator to landscape (**Cmd+Left Arrow**). Theia and the presenter now show side by side. (On an iPhone simulator, switch between the **Theia** and **Presenter** tabs instead.)
 4. Make sure **I/O > Keyboard > Connect Hardware Keyboard** is on in the Simulator, so the Mac's arrow keys reach the app.
 5. **Arrow keys** (or W A S D) walk the simulated person one cell at a time. **E** rides the elevator or takes the stairs when the person stands at one, **F** simulates a fall, **L** toggles the beacon signal, **R** repeats the current instruction. Click once on the phone screen so the Mac keyboard goes to the app, not to Xcode's editor. The on-screen arrow pad does the same thing.
+6. Arrow keys are screen directions (Up is north on the floor plan), while Theia's "turn left" and "turn right" are relative to the way the person walks. While navigating, an orange **Presenter** strip under the Theia screen shows which key walks the route next (for example "Press E to ride the elevator"). It is a presenter aid, not part of Theia.
    For the smoothest demo use a wide screen (an iPad simulator in landscape, or **My Mac (Designed for iPad)**): Theia and the presenter then appear side by side. The scheme runs without the debugger attached, which keeps the app responsive on a busy Mac.
 6. Press **F** (or **Simulate fall**) to trigger the fall alert.
 7. Turn off **Beacon signal** to simulate signal loss.
@@ -86,7 +87,7 @@ Before each scenario, in the presenter pick a **Start at** location and press **
 ### Live signal processing (what Theia computes)
 The presenter's **Live signal processing** panel shows Theia's positioning pipeline running five times a second:
 1. The simulated radio turns the true position into a scan of beacon signal strengths (log-distance path loss, extra loss through walls, Gaussian noise). This is the only place the true position is used.
-2. Theia smooths each beacon with a Kalman filter, converts signal strength to distance, trilaterates a position (Levenberg-Marquardt least squares), snaps it to a walkable cell, and picks the nearest beacon with hysteresis. A new location must hold for two scans before Theia acts on it, so one noisy scan cannot move it.
+2. Theia smooths each beacon with a Kalman filter, converts signal strength to distance, trilaterates a position (Levenberg-Marquardt least squares), then matches the smoothed signals against its radio map (the expected strength of every beacon at every walkable cell, which accounts for walls) to pick the cell, and picks the nearest beacon with hysteresis. A new location must hold for two scans before Theia acts on it, so one noisy scan cannot move it.
 3. The panel shows the bars (filtered strength, with a black tick for the raw reading), each beacon's estimated distance, the error between Theia's fix and the true position, the uncertainty, computing time, fixes per second, and a color-coded stream of every scan. On the floor plan the orange cross is Theia's fix, the dashed circles are the ranges it intersected, and the red dashes are its error.
 4. Switch **Radio noise** between Low, Normal and High to show how filtering and confirmation keep the estimate steady. **Inject unknown beacon** adds a beacon ID the building does not know to three seconds of scans; Theia reports it and ignores it.
 
@@ -173,3 +174,4 @@ TheiaDemo/
 | 23 | Second floor (Floor 1) with elevator and stairs, room-to-room routes across floors, routing from anywhere inside a room after a wrong turn, end-to-end tests | Done |
 | 24 | Phase II fixes: fall countdown kept after Emergency help > Go back, spoken "emergency" opens help, no wording that implies a call was placed, hands-free fall alert replies | Done |
 | 25 | Settings (language, distance unit, emergency contact) saved on the device, contact redacted from the event log, first-launch privacy/HIPAA/medical disclaimer | Done |
+| 26 | Radio map matching so walls no longer pull the position off course (no false "Off route" on correct steps, accurate on Floor 1), presenter key hint, presenter-style walk tests | Done |
