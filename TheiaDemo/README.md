@@ -34,41 +34,54 @@ Routes go from any room to any other, on the same floor or across floors: they l
 
 Run the tests with **Cmd+U**. Every pull request that touches this folder is also built and tested on a GitHub macOS runner (`.github/workflows/theia-demo.yml`).
 
-## Demo script (one walkthrough per TO-BE scenario)
+## First launch
 
-Before each scenario, in the presenter pick a **Start at** location and press **Reset**. Then use the Theia screen as the user would. Walk with the arrow keys, or press **Follow Theia's route** in the presenter to let the simulated person walk Theia's route.
+The first launch shows the **Before you start** disclaimer and reads it aloud: Theia is an educational prototype, not a medical device and not a HIPAA-covered service; it cannot guarantee fall detection or a call connection; location, settings and the emergency contact stay on the device. Press **I understand** to continue. It stays reachable from Home under **Privacy and safety**, and the presenter's **Show first-launch disclaimer** shows it again. Launch with the `-resetSettings` argument to start as a fresh install.
 
-### Scenario 1: classroom directions (Stevie)
-1. Start at **Restroom**, then Reset. The person is inside the restroom.
-2. Theia: **Browse rooms**, select **Room 303**, then **Start navigation**.
-3. Theia says "Walk 5 steps through the door. Then turn left." Walk north out of the restroom with the Up arrow, then follow the turns: west along the corridor, then south through the door of Room 303.
-4. The Theia screen shows a large arrow, "Turn left in N steps" and a progress bar, all from Theia's own position fix. Three steps before each turn Theia says "In 3 steps, turn left." At the turn it says "Turn left now." with the next direction. Keep walking straight past a turn to show rerouting: after a few steps Theia says "Off route. Recalculating." and gives a new route. When Theia's estimate reaches Room 303 it says "You have arrived at Room 303."
-5. Press **Repeat** at any time to hear the current instruction again. **Stop navigation** cancels.
+**Settings** on Home holds the language (English US or UK voice), distance unit (steps, feet or meters) and the emergency contact shown on the Phone handoff. Each change is confirmed aloud and saved on the device only when you press **Save settings**.
 
-### Scenario 2: fall alert (Mary)
+## Demo script: the four AS-IS/TO-BE scenarios
+
+Before each scenario, in the presenter pick a **Start at** location and press **Reset**. Then use the Theia screen as the user would. Walk with the arrow keys, or press **Follow Theia's route** to let the simulated person walk Theia's route. Each scenario ends with one sentence on what is implemented and what is simulated.
+
+### Scenario 1: classroom directions with voice interaction (Stevie)
+*AS-IS: Stevie knows a left turn is ahead but cannot judge where; he turns too early and hits the wall. TO-BE: he speaks his classroom, Theia confirms it, and spoken directions tell him when to turn.*
+1. Start at **Restroom**, then Reset.
+2. Home: **Speak destination**. Say "Room 303" into the Mac's microphone; listening stops by itself when you stop talking. (Without a microphone, type it or tap **Say "Room 303"**.) The first time, macOS asks to let the Simulator use the microphone: choose **Allow**.
+3. Theia asks "You said Room 303. Is this the room you want?" Choose **Start navigation**. (Say or tap "pizza" instead to show recovery: "I didn't catch that", with **Try again** or **Browse rooms**.)
+4. Theia says "Walk 5 steps through the door. Then turn left." Walk north out of the restroom, west along the corridor, then south through the door of Room 303. The screen shows a large arrow, "Turn left in N steps" and a progress bar. Three steps before each turn Theia says "In 3 steps, turn left."; at the turn, "Turn left now."
+5. During navigation press **Voice command** and say "where am I", "repeat", "stop" or "emergency". **Repeat** replays the current instruction.
+6. Theia says "You have arrived at Room 303." when its own estimate reaches the room.
+
+*Implemented: speech recognition, routing, turn-by-turn guidance and arrival from Theia's own position fix. Simulated: the beacon signals and the person walking.*
+
+### Scenario 2: fall assistance (Mary)
+*AS-IS: Mary slips and falls and must wait for someone to notice. TO-BE: Theia asks whether she is okay and opens the Phone app if she asks for help or does not answer.*
 1. During any navigation, press **F** (or **Simulate fall** in the presenter).
-2. Theia shows "Fall detected" and counts down from 30 seconds. It speaks a warning at 10 seconds.
-3. **I'm okay** cancels and returns to navigation. **Call for help now**, or letting the countdown run out, opens the mock phone handoff. No call is placed.
-4. **Emergency help** at the bottom of every screen opens the Emergency help screen; **Call for help** there opens the same mock handoff.
+2. Theia says "Fall detected. Are you okay? I will open the phone in 30 seconds unless you say I'm okay." and counts down, with a spoken warning at 10 seconds. It listens hands-free once it stops speaking.
+3. Say "I'm okay" (or tap **I'm okay**, or **Say "I'm okay"**): the alert is cancelled and navigation continues.
+4. Trigger the fall again and say "Call for help" or "I'm not okay", or let the countdown run out: the mock Phone screen opens with the emergency contact from Settings. Theia says "Opening the phone. You complete the call." No call is placed.
+5. **Emergency help** at the bottom of every screen opens the same handoff. Going back from it during a fall countdown returns to the alert with the countdown still running.
 
-### Scenario 3: known obstacle (Bob)
+*Implemented: the countdown, the voice and touch replies, and the handoff. Simulated: the fall itself (the presenter starts it) and the Phone app.*
+
+### Scenario 3: known static obstacle (Bob)
+*AS-IS: Bob cannot judge where to turn to avoid a support pillar and walks into it. TO-BE: Theia knows where the pillar is and tells him to step around it.*
 1. Start at **Main Entrance**, then Reset.
-2. Navigate to **Meeting Room 310**.
+2. Navigate to **Meeting Room 310** (Browse rooms, or say it).
 3. Walk north up the south hallway, turn right at the central junction and walk east. Just before the pillar Theia says "Pillar ahead. Take 2 steps to the left. Then turn right." and shows **Obstacle ahead**.
 4. Follow the bypass around the pillar to arrive.
 
-### Scenario 4: voice destination (Laura)
-1. Home: **Speak destination**. Say "Room 303" into the Mac's microphone; listening stops by itself when you stop talking. The first time, macOS asks to let the Simulator use the microphone: choose **Allow**. Without a microphone, type it, or tap a **Say ...** button (simulated voice).
-2. Theia asks "You said Room 303. Is this the room you want?" Choose **Start navigation**, or **Try again**.
-3. Say or tap "pizza" to show recovery: "I didn't catch that", with **Try again** or **Browse rooms**.
-4. During navigation, press **Voice command** and say "where am I" (Theia answers with its location and the steps to the next turn), "repeat", "stop", "emergency", or another room name to change destination.
+*Implemented: guidance from the pillar's recorded position. Not supported: detecting unknown or moving obstacles.*
 
-Spoken directions use the best installed US English voice. For a more natural voice, download an Enhanced or Premium voice inside the Simulator: Settings app > Accessibility > Spoken Content > Voices > English, then relaunch Theia.
+### Scenario 4: recalculating the route (Laura)
+*AS-IS: Laura, who uses a guide dog, makes a wrong turn on the way to Room 102, arrives at the wrong room and has to backtrack. TO-BE: Theia notices the wrong turn and plans a new route from where she is.*
+1. Start at **Room 302**, then Reset. Navigate to **Room 102** (on the other floor).
+2. Theia says "Walk 5 steps through the door. Then turn right." Turn left instead and keep walking: after about three steps away from the route Theia says "Off route. Recalculating." and gives a new route from where Laura is. Walking into the wrong room also works: Theia replans from inside it.
+3. Follow the new route: "Walk N steps to the elevator. Then take the elevator down to Floor 1." At the elevator press **E** (or **Ride elevator**). Theia says "You are on Floor 1." with the next direction, and the floor plan switches.
+4. Optional, signal loss: turn off **Beacon signal**. Theia says "Location lost. Please stop walking." and offers **Find location** or **Stop navigation**. Turn it back on: "Location found. Resuming navigation."
 
-### Room to room across floors, and wrong turns
-1. Start at **Room 302**, then Reset. Navigate to **Room 102**.
-2. Theia says "Walk 5 steps through the door. Then turn right." then "Walk 9 steps to the elevator. Then take the elevator down to Floor 1." At the elevator press **E** (or **Ride elevator** in the presenter). Theia says "You are on Floor 1." and the next direction, and the floor plan switches to Floor 1.
-3. Wrong turn: at any turn, walk the other way. After about three steps away from the route Theia says "Off route. Recalculating." and gives a new route from where the person is, including from inside the wrong room.
+*Implemented: off-route detection, rerouting, multi-floor routing and signal-loss recovery. Simulated: the beacon signals, the walk and the elevator ride.*
 
 ### Live signal processing (what Theia computes)
 The presenter's **Live signal processing** panel shows Theia's positioning pipeline running five times a second:
@@ -77,11 +90,11 @@ The presenter's **Live signal processing** panel shows Theia's positioning pipel
 3. The panel shows the bars (filtered strength, with a black tick for the raw reading), each beacon's estimated distance, the error between Theia's fix and the true position, the uncertainty, computing time, fixes per second, and a color-coded stream of every scan. On the floor plan the orange cross is Theia's fix, the dashed circles are the ranges it intersected, and the red dashes are its error.
 4. Switch **Radio noise** between Low, Normal and High to show how filtering and confirmation keep the estimate steady. **Inject unknown beacon** adds a beacon ID the building does not know to three seconds of scans; Theia reports it and ignores it.
 
-### Signal loss and recovery (FR-05, FR-15)
-- During navigation, turn off **Beacon signal**. Theia says "Location lost. Please stop walking." and offers **Find location** or **Stop navigation**. Turn the signal back on and Theia says "Location found. Resuming navigation."
-- **Inject unknown beacon** shows that an unrecognized beacon is ignored and the location is kept.
+Spoken directions use the best installed voice for the chosen language. For a more natural voice, download an Enhanced or Premium voice inside the Simulator: Settings app > Accessibility > Spoken Content > Voices > English, then relaunch Theia.
 
 ## Requirements coverage
+
+Requirement IDs are those defined in the Phase II WRS (sections 3.3.2 and 3.3.3).
 
 | Requirement | Where in the demo | Automated check |
 |---|---|---|
@@ -92,20 +105,31 @@ The presenter's **Live signal processing** panel shows Theia's positioning pipel
 | FR-05 unknown or unavailable signal | Inject unknown beacon, Beacon signal off | LocationEstimatorTests, NavigationSessionTests |
 | FR-06 route exists / no route | Navigation failed screen | RoutePlannerTests, NavigationSessionTests |
 | FR-07 valid location before guidance | Finding location screen | NavigationSessionTests |
-| FR-08 spoken step-by-step directions | Navigation screen | InstructionGenerator via RoutePlannerTests, ScenarioTests |
+| FR-08 spoken step-by-step directions | Navigation screen | RoutePlannerTests, ScenarioTests, TurnByTurnTests |
 | FR-09 known obstacle guidance | Obstacle ahead screen | NavigationSessionTests, ScenarioTests |
 | FR-10 arrival from location match | Arrival screen | NavigationSessionTests, ScenarioTests |
 | FR-11 stop or cancel | Stop navigation | NavigationSessionTests |
-| FR-12 voice feedback, repeat | Repeat button, spoken "repeat" | NavigationSessionTests, DestinationMatcherTests |
-| FR-13 emergency action, phone handoff | Emergency help, Opening phone (mock) | DemoModelTests |
-| FR-14 fall alert, 30 s countdown | F key / Simulate fall | FallAlertTests, DemoModelTests |
+| FR-12 voice feedback, repeat | Repeat button, voice commands | NavigationSessionTests, DestinationMatcherTests, VoiceCommandTests |
+| FR-13 emergency action, Phone handoff | Emergency help, Opening Phone (mock) | DemoModelTests, SetupFlowTests |
+| FR-14 fall alert, 30 s countdown, "I'm okay" / "Call for help" | F key / Simulate fall, hands-free voice | FallAlertTests, FallAlertVoiceTests, DemoModelTests |
 | FR-15 pause, stop walking, recovery | Location lost screen | NavigationSessionTests, DemoModelTests |
 | NFR-01 to NFR-03 accessibility, feedback | All Theia screens | ScenarioTests (feedback) |
-| NFR-04 on-device | No network code for location | Code review |
-| NFR-05 mock calls only | Opening phone (simulated) | DemoModelTests |
+| NFR-04 on-device | Settings saved on the device; no network code | UserSettingsTests, code review |
+| NFR-05 mock calls only | Opening Phone (simulated) | DemoModelTests, FallAlertTests |
 | NFR-06 understandable failures | Failed, Location lost, Try again screens | NavigationSessionTests |
 | NFR-07 iPhone / iOS model | iPhone app, VoiceOver support | Build on CI |
-| NFR-08 simulated features labelled | SIMULATED badge, footer on every screen | Visual check |
+| NFR-08 simulated features labelled | SIMULATED badge, footer on every screen, disclaimer | DisclaimerTests, visual check |
+
+**Not yet in the WRS.** The prototype also implements the following, which the WRS needs requirement IDs for (see `docs/deliverables/phase-2/remaining/WRS-Changes.md`). The WRS currently cites FR-16, FR-17, NFR-09 and NFR-10 in its scenarios without defining them.
+
+| Feature | Where in the demo | Automated check |
+|---|---|---|
+| Off-route detection and rerouting (Scenario 4) | Walk the wrong way | FloorsAndReroutingTests, TurnByTurnTests |
+| Multi-floor routing by elevator or stairs | Room 302 to Room 102 | FloorsAndReroutingTests |
+| "Where am I" and other navigation voice commands | Voice command during navigation | VoiceCommandTests |
+| Settings: language, distance unit, emergency contact | Home > Settings | SetupFlowTests, UserSettingsTests |
+| Privacy, HIPAA and medical disclaimer | First launch, Home > Privacy and safety | DisclaimerTests |
+| Contact details kept out of the event log | Event log | SetupFlowTests |
 
 ## Project layout
 
@@ -145,4 +169,7 @@ TheiaDemo/
 | 19 | Speech: better voice and audio session, hands-free listening, voice commands during navigation | Done |
 | 20 | Realistic floor (8 rooms with doors, elevators, stairs), door-aware directions, iPad side-by-side layout, faster launch | Done |
 | 21 | Polished interface: colored headers, filled primary and red emergency buttons with icons, phone frame in the side-by-side view, presenter cards, redrawn floor plan with walls and doors | Done |
+| 22 | Easier-to-read floor plan | Done |
 | 23 | Second floor (Floor 1) with elevator and stairs, room-to-room routes across floors, routing from anywhere inside a room after a wrong turn, end-to-end tests | Done |
+| 24 | Phase II fixes: fall countdown kept after Emergency help > Go back, spoken "emergency" opens help, no wording that implies a call was placed, hands-free fall alert replies | Done |
+| 25 | Settings (language, distance unit, emergency contact) saved on the device, contact redacted from the event log, first-launch privacy/HIPAA/medical disclaimer | Done |
