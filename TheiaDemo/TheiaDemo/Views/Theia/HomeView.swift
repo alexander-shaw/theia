@@ -18,6 +18,7 @@ struct HomeView: View {
                     model.page = .destinations
                 },
                 TheiaAction(title: "Settings") { model.openSettings() },
+                TheiaAction(title: "Privacy and safety") { model.showDisclaimer() },
             ],
             audio: .listening(hint: "Say a button name."),
             onRepeat: { model.repeatInstruction() },

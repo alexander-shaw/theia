@@ -216,6 +216,14 @@ struct SignalControlsView: View {
             .buttonStyle(.bordered)
             .font(.callout)
             Button {
+                model.resetDisclaimer()
+            } label: {
+                Label("Show first-launch disclaimer", systemImage: "lock.shield")
+            }
+            .accessibilityLabel("Show first-launch disclaimer")
+            .buttonStyle(.bordered)
+            .font(.callout)
+            Button {
                 model.simulateFall()
             } label: {
                 Label("Simulate fall (F)", systemImage: "figure.fall")

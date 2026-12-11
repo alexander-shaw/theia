@@ -37,6 +37,8 @@ enum TheiaTheme {
         if t.hasPrefix("find location") { return "location.magnifyingglass" }
         if t.hasPrefix("say") { return "quote.bubble" }
         if t == "settings" { return "gearshape.fill" }
+        if t.hasPrefix("privacy") { return "lock.shield.fill" }
+        if t == "i understand" { return "checkmark.shield.fill" }
         if t.hasPrefix("english") { return "globe" }
         if ["steps", "feet", "meters"].contains(t) { return "ruler" }
         if t.hasPrefix("save") { return "checkmark.circle.fill" }

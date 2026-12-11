@@ -41,6 +41,8 @@ final class DemoModel: ObservableObject {
     private var setupFlow: SetupFlow?
     @Published private(set) var setupStep: SetupFlow.Step?
     @Published private(set) var setupDraft: UserSettings = .firstRun
+    /// The disclaimer was opened again from Home after it was acknowledged.
+    @Published private(set) var reviewingDisclaimer = false
     private var fallTimer: Timer?
 
     /// Simulated radio environment. nil means the simple proximity mode (beacon IDs only, no signal strengths).
@@ -130,6 +132,10 @@ final class DemoModel: ObservableObject {
                 .system,
                 "Loaded \(building.name): \(building.destinations.count) destinations, \(building.beacons.count) beacons"
             )
+            // Unit tests run inside this app; speaking the disclaimer there would only slow them down.
+            if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+                model.announceDisclaimerIfNeeded()
+            }
             return model
         } catch {
             fatalError("building.json missing or invalid: \(error)")
@@ -147,6 +153,45 @@ final class DemoModel: ObservableObject {
         settingsStore.save(next)
         navigation.units = next.units
         speaker.setLanguage(next.language.rawValue)
+    }
+
+    // MARK: Disclaimer
+
+    /// The disclaimer screen is shown on first launch until acknowledged, and whenever it is reopened.
+    var showsDisclaimer: Bool {
+        !settings.disclaimerAccepted || reviewingDisclaimer
+    }
+
+    /// Reads the disclaimer aloud on first launch.
+    func announceDisclaimerIfNeeded() {
+        guard !settings.disclaimerAccepted else { return }
+        log.record(.system, "First launch: showing the privacy and safety disclaimer")
+        say(Disclaimer.spoken)
+    }
+
+    /// Opens the disclaimer again (Home > Privacy and safety).
+    func showDisclaimer() {
+        log.record(.user, "Privacy and safety pressed")
+        reviewingDisclaimer = true
+        say(Disclaimer.spoken)
+    }
+
+    func acceptDisclaimer() {
+        log.record(.user, "I understand pressed")
+        reviewingDisclaimer = false
+        updateSettings { $0.disclaimerAccepted = true }
+        say(NavigationSession.idleText)
+    }
+
+    /// Presenter control: show the first-launch disclaimer again, as on a fresh install.
+    func resetDisclaimer() {
+        log.record(.system, "Presenter reset: first-launch disclaimer")
+        if navState != .idle { perform(navigation.stop()) }
+        setupFlow = nil
+        performSetup([])
+        page = .home
+        updateSettings { $0.disclaimerAccepted = false }
+        announceDisclaimerIfNeeded()
     }
 
     // MARK: Settings: language, distances and emergency contact
