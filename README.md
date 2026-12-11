@@ -11,6 +11,9 @@ The Phase II deliverables are in [`docs/deliverables/phase-2`](docs/deliverables
 | File | Description |
 |------|-------------|
 | [`Final-Project-Plan.pdf`](docs/deliverables/phase-2/Final-Project-Plan.pdf) | Final project plan |
+| [`Process-Specification.docx`](docs/deliverables/phase-2/Process-Specification.docx) | Team requirements engineering process |
+| [`Vision-and-Scope.docx`](docs/deliverables/phase-2/Vision-and-Scope.docx) | Product vision and initial release scope |
+| [`Process-Specification-IDEF0.drawio`](docs/deliverables/phase-2/Process-Specification-IDEF0.drawio) | Editable A-0 context and A0 decomposition diagrams |
 | [`WRS.pdf`](docs/deliverables/phase-2/WRS.pdf) | WRS document |
 | [`Slides.pdf`](docs/deliverables/phase-2/Slides.pdf) | AS-IS/TO-BE scenario slides |
 | [`AI-Usage.pdf`](docs/deliverables/phase-2/AI-Usage.pdf) | GenAI usage and verification report |
