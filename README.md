@@ -1,16 +1,30 @@
 # THEIA
 
-THEIA is a planned native iOS application that assists blind and low-vision individuals in locating rooms and other significant locations within a building.
+THEIA is an iOS application that helps blind and low-vision people find rooms and other significant locations inside a building. The [`TheiaDemo`](TheiaDemo/README.md) folder holds the Phase II functional prototype, a native SwiftUI app that runs in the iOS Simulator.
 
 ## Documents
 
+### Phase II
+
+The Phase II deliverables are in [`docs/deliverables/phase-2`](docs/deliverables/phase-2).
+
 | File | Description |
 |------|-------------|
-| [`docs/Preliminary-Project-Plan.pdf`](docs/Preliminary-Project-Plan.pdf) | Preliminary project plan |
-| [`docs/WRS.pdf`](docs/WRS.pdf) | WRS document |
-| [`docs/Slides.pdf`](docs/Slides.pdf) | AS-IS/TO-BE presentation slides |
-| [`docs/Presentation.mp4`](docs/Presentation.mp4) | Presentation recording |
-| [`docs/AI-Usage.pdf`](docs/AI-Usage.pdf) | GenAI usage and verification report |
+| [`Final-Project-Plan.pdf`](docs/deliverables/phase-2/Final-Project-Plan.pdf) | Final project plan |
+| [`WRS.pdf`](docs/deliverables/phase-2/WRS.pdf) | WRS document |
+| [`Slides.pdf`](docs/deliverables/phase-2/Slides.pdf) | AS-IS/TO-BE scenario slides |
+| [`AI-Usage.pdf`](docs/deliverables/phase-2/AI-Usage.pdf) | GenAI usage and verification report |
+| [`TheiaDemo`](TheiaDemo/README.md) | Functional prototype, demo script and [assumptions](TheiaDemo/ASSUMPTIONS.md) |
+
+### Phase I
+
+| File | Description |
+|------|-------------|
+| [`Preliminary-Project-Plan.pdf`](docs/deliverables/phase-1/Preliminary-Project-Plan.pdf) | Preliminary project plan |
+| [`WRS.pdf`](docs/deliverables/phase-1/WRS.pdf) | WRS document |
+| [`Slides.pdf`](docs/deliverables/phase-1/Slides.pdf) | AS-IS/TO-BE presentation slides |
+| [`Presentation.mp4`](docs/deliverables/phase-1/Presentation.mp4) | Presentation recording |
+| [`AI-Usage.pdf`](docs/deliverables/phase-1/AI-Usage.pdf) | GenAI usage and verification report |
 
 ## Team
 
@@ -35,18 +49,19 @@ THEIA is a planned native iOS application that assists blind and low-vision indi
 | Preliminary Project Plan | [Google Doc](https://docs.google.com/document/d/1ZvcTUrDJNQM4OwuK_LNDsJ2P-vZa7eEHIolwYR-eytA/edit?usp=sharing) |
 | WRS | [Google Doc](https://docs.google.com/document/d/1oPTW_MTfmbuPazIoi7URKxQdNabjhmnQeUq4vPLhL4I/edit?usp=sharing) |
 | Slides | [Google Slides](https://docs.google.com/presentation/d/1Nk-vsu34pjCXFU4URUz2L0AHbw8fevWvlDVnILTgL0Y/edit?usp=sharing) |
-| Disclosure of AI Usage | [Google Doc](https://docs.google.com/document/d/1oPTW_MTfmbuPazIoi7URKxQdNabjhmnQeUq4vPLhL4I/edit?usp=sharing) |
 | Presentation | [YouTube](https://youtu.be/0dtHI2S9pw0) |
 
 ## Demo Scenarios
 
-The [`TheiaDemo`](TheiaDemo/README.md) app shows all 4 required scenarios in the iOS Simulator. Positioning, falls, and obstacles are simulated.
+The [`TheiaDemo`](TheiaDemo/README.md) app shows the four AS-IS/TO-BE scenarios in the iOS Simulator. Positioning, falls, obstacles and calls are simulated; see [`ASSUMPTIONS.md`](TheiaDemo/ASSUMPTIONS.md).
 
 | Scenario | What the demo shows |
 |----------|---------------------|
-| Navigation and voice assistance | Pick a destination by voice or from a list, confirm it, then get spoken turn-by-turn directions, including between floors by elevator. During navigation you can ask "where am I", "repeat", "stop" or "emergency". |
-| Emergency fall detection and assistance | The presenter triggers a fall. Theia counts down 30 seconds: "I'm okay" cancels; no response or "Call for help" opens a mock phone screen. No real call is made. |
-| Obstacle avoidance | Theia warns of a pillar recorded in the building map and gives a short route around it. |
-| Rerouting after a wrong turn or getting lost | About three steps off route, Theia says "Off route. Recalculating." and plans a new route. If the beacon signal drops, it asks the user to stop and resumes once the location is found again. |
+| 1. Classroom directions with voice interaction (Stevie) | Speak a destination, confirm it, then follow spoken turn-by-turn directions with turn warnings and arrival. During navigation say "where am I", "repeat", "stop" or "emergency". |
+| 2. Fall assistance (Mary) | The presenter triggers a fall. Theia counts down 30 seconds and listens hands-free: "I'm okay" cancels; "Call for help", "I'm not okay" or no response opens a mock Phone screen with the saved emergency contact. No call is placed. |
+| 3. Known static obstacle (Bob) | Theia warns of a pillar recorded in the building map and guides the user around it. |
+| 4. Recalculating route (Laura) | On the way from Room 302 to Room 102 on another floor, a wrong turn makes Theia say "Off route. Recalculating." and plan a new route, then guide Laura down the elevator. If the beacon signal drops, Theia asks her to stop and resumes once her location is found. |
 
-**Limits:** No real sensor detects a fall; the presenter starts it. Obstacle avoidance only covers known, fixed obstacles (one pillar, approached from the west); new or moving objects are not detected.
+The first launch shows a privacy, HIPAA and medical disclaimer. **Settings** holds the language, distance unit and emergency contact, saved on the device only.
+
+**Limits:** no real sensor detects a fall; the presenter starts it. Obstacle guidance covers only known, fixed obstacles (one pillar, approached from the west); new or moving objects are not detected.
