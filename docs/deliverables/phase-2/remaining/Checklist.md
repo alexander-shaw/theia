@@ -2,7 +2,7 @@
 
 **Live demo:** Friday, December 11, 2026, at 12:20 PM PST (20 minutes)  
 **Final submission:** Sunday, December 13, 2026  
-**Status:** December 10, 2026, 11 PM (after pull request #25)
+**Status:** December 11, 2026, morning (after pull requests #25–#28 were merged into `main`)
 
 The live demo determines the prototype portion of the grade. Slides are not required. Scenario 4 is now **Recalculating Route**, as approved by the instructor per the team's update. Caretaker setup is no longer a demo scenario; Settings (language, distance unit, emergency contact) stays as supporting functionality.
 
@@ -14,7 +14,7 @@ The live demo determines the prototype portion of the grade. Slides are not requ
 | Process Specification | 15% | Complete |
 | Vision & Scope Document | 15% | Complete |
 | WRS | 30% | Incomplete |
-| Presentation and Prototype | 30% | Demo fixes done and in review (PR #25); rehearsal pending |
+| Presentation and Prototype | 30% | Demo fixes merged into `main` (PRs #25–#28); on-screen rehearsal pending |
 
 ## 2. Friday's live demo — P0
 
@@ -37,13 +37,13 @@ No new slides are required. A scenario assessment slide, architecture slides and
 | 3 | Obstacle handling | Use the existing scenario's user; demonstrate obstacle warning and response. |
 | 4 | Recalculating Route | Laura, using a guide dog: take a wrong turn on a distinct route (e.g., Room 302 to Room 102); show off-route detection and recalculation. |
 
-Signal-loss recovery and multi-floor routing can supplement Scenario 4. Laura's route is verified by a unit test (`testScenario4WrongTurnFromRoom302RecalculatesAndReachesRoom102`): wrong turn out of Room 302, "Off route. Recalculating.", elevator down, arrival at Room 102. It still needs a run-through on screen.
+Signal-loss recovery and multi-floor routing can supplement Scenario 4. Laura's route is verified by a unit test (`testScenario4WrongTurnFromRoom302RecalculatesAndReachesRoom102`): wrong turn out of Room 302, "Off route. Recalculating.", elevator down, arrival at Room 102. `LiveScenarioTests` (#27) also runs all four scenarios as the demo script describes them, with the noisy radio and the presenter's key hints. After the recalculation Theia now says "Turn around." (or turn left or right) when the new route starts the other way. The scenarios still need a run-through on screen.
 
 ## 3. Prototype status and remaining work
 
-### Done — pull request #25, awaiting Seth's review
+### Done — pull requests #25–#28, merged into `main`
 
-Branch `prototype/phase-2-requirements`, pushed. 198 unit tests pass locally; the app builds and launches on an iPad simulator. GitHub's build-and-test run was queued when the PR was opened.
+PR #25 (`prototype/phase-2-requirements`) was merged by Seth on December 11 (`62ac762`), with #26 merged into it first; #27 (`704b8cd`) and #28 (`8963d43`) followed. GitHub's build-and-test run passed on PR #25. The project now has 213 unit test functions (198 before #27 and #28); the full suite has not been re-run locally since #27.
 
 - [x] Fix Emergency help → Go back so it does not cancel a fall countdown (FR-14).
 - [x] Fix the spoken "emergency" command on the Speak destination screen.
@@ -55,10 +55,13 @@ Branch `prototype/phase-2-requirements`, pushed. 198 unit tests pass locally; th
 - [x] Add the first-launch privacy, HIPAA and medical disclaimer: shown and read aloud until I understand, reachable from Home > Privacy and safety, re-showable by the presenter. It also says spoken commands may be processed by Apple's speech recognition (verified: the app has no network code of its own).
 - [x] Add hands-free fall-alert voice for "I'm okay" and "Call for help". It listens only after Theia stops speaking; only a plain "I'm okay" cancels, and "I'm not okay", "help" or pain open the handoff. Verified after returning from Emergency help.
 - [x] Add regression tests: `UserSettingsTests`, `SetupFlowTests`, `DisclaimerTests`, `FallAlertVoiceTests`, the Scenario 4 route test and two `DemoModelTests` fixes.
+- [x] Fix false off-route warnings with radio-map positioning, and add a presenter key hint showing which arrow to press (#26).
+- [x] Add `LiveScenarioTests`: the four demo scenarios plus the first-launch disclaimer and Settings, run end to end (#27).
+- [x] Say which way to turn ("Turn around.", left or right) when a recalculated route starts in a different direction (#27), even when the presenter presses keys quickly (#28).
 
 ### Remaining before the demo
 
-- [ ] Seth reviews and approves PR #25; merge to `main`.
+- [x] Seth reviews PR #25 and merges it into `main` (merged December 11, 12:09 AM).
 - [ ] Click through all four scenarios in the simulator (only the first-launch disclaimer has been checked on screen).
 - [ ] Try the fall alert's hands-free voice with the Mac microphone.
 
@@ -121,7 +124,7 @@ These are planned prototype improvements, not separately mandated demo features 
 - [x] Update `TheiaDemo/ASSUMPTIONS.md` for two-floor routing, actual positioning logic, supported voice screens, sensors, settings, privacy and simulation boundaries.
 - [x] Update `TheiaDemo/README.md` with the four final scenarios and expand its requirements coverage table (PR #25). Revisit once the WRS defines the new IDs.
 - [x] Resolve missing checkpoint #22 (floor plan readability) and add checkpoints 24 and 25.
-- [ ] Record the final test count (198 now), commit and known limitations at submission.
+- [ ] Record the final test count (213 test functions now; confirm with a full run), commit and known limitations at submission.
 - [ ] Keep all final work products in a repository folder named `Phase II`; include README links to any shared Google Drive/OneDrive writing locations if used.
 - [ ] Commit KAOS and IDEF0 modeling source files; review whether course reference materials belong in the repository.
 - [ ] Verify final files and links, commit and push all work, and submit only the repository URL and final commit hash in the dropbox. One submission per team.
@@ -134,11 +137,11 @@ The missing Functional Requirement Specification and incomplete traceability wer
 
 | Priority | Work |
 | --- | --- |
-| P0 — Before demo | PR #25 review and merge, rehearsal of the four scenario flows, microphone check |
+| P0 — Before demo | On-screen rehearsal of the four scenario flows, microphone check (PR #25 is merged) |
 | P1 — Critical | KAOS models, functional specifications and traceability |
 | P2 — Required | Remaining WRS changes, Project Plan, AI Usage Report and final repository submission |
 | P3 — Enhancements | Additional sensors, expanded voice coverage, presenter panel and polish, as time permits |
 
 The Process Specification, Vision & Scope and WRS collectively account for **60%** of the project grade. The WRS is the remaining deliverable in this group.
 
-*Basis: original Checklist, November 30 instructor demo announcement, Phase II final submission requirements and pull request #25. Test count verified locally on December 10: 198 passing, 0 failing. The team chose Settings only (no caretaker wizard). Requirement IDs in `WRS-Changes.md` are proposals until the WRS defines them.*
+*Basis: original Checklist, November 30 instructor demo announcement, Phase II final submission requirements and pull requests #25–#28. Test count verified locally on December 10: 198 passing, 0 failing; #27 and #28 have since added tests, bringing the total to 213 test functions. The team chose Settings only (no caretaker wizard). Requirement IDs in `WRS-Changes.md` are proposals until the WRS defines them.*
