@@ -409,6 +409,14 @@ final class DemoModel: ObservableObject {
     }
 
     func closeEmergency() {
+        // FR-14: only "I'm okay" cancels a fall alert. Going back from Emergency help during the
+        // countdown returns to the alert with the countdown still running.
+        if emergency == .help, case .counting(let remaining) = fallAlert.state {
+            log.record(.user, "Back pressed: returning to the fall alert")
+            emergency = .fallAlert
+            say("The fall alert is still active. Opening the phone in \(remaining) seconds unless you say I'm okay.")
+            return
+        }
         if case .phone = emergency {
             log.record(.user, "End call (simulated)")
         } else {

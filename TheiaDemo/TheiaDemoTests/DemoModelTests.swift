@@ -159,6 +159,19 @@ final class DemoModelTests: XCTestCase {
         XCTAssertEqual(model.lastSpoken, "Glad you are okay. Alert cancelled.")
     }
 
+    func testGoingBackFromEmergencyHelpKeepsTheFallCountdownRunning() throws {
+        let model = try makeModel()
+        model.simulateFall()
+        for _ in 0..<5 { model.advanceFallCountdown() }
+        model.openEmergencyHelp()
+        XCTAssertEqual(model.emergency, .help)
+        model.closeEmergency()
+        XCTAssertEqual(model.emergency, .fallAlert)
+        XCTAssertEqual(model.fallAlert.state, .counting(remaining: 25))
+        for _ in 0..<25 { model.advanceFallCountdown() }
+        XCTAssertEqual(model.emergency, .phone(reason: "No response in 30 seconds"))
+    }
+
     func testEmergencyHelpToPhoneAndBack() throws {
         let model = try makeModel()
         model.startNavigation(to: "room303")
