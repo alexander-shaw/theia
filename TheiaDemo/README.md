@@ -78,7 +78,7 @@ Before each scenario, in the presenter pick a **Start at** location and press **
 ### Scenario 4: recalculating the route (Laura)
 *AS-IS: Laura, who uses a guide dog, makes a wrong turn on the way to Room 102, arrives at the wrong room and has to backtrack. TO-BE: Theia notices the wrong turn and plans a new route from where she is.*
 1. Start at **Room 302**, then Reset. Navigate to **Room 102** (on the other floor).
-2. Theia says "Walk 5 steps through the door. Then turn right." Turn left instead and keep walking: after about three steps away from the route Theia says "Off route. Recalculating." and gives a new route from where Laura is. Walking into the wrong room also works: Theia replans from inside it.
+2. Theia says "Walk 5 steps through the door. Then turn right." Walk down to the hallway, then turn left instead (the presenter strip shows the Left arrow; press the Right arrow) and keep walking: after about three steps away from the route Theia says "Off route. Recalculating." and gives a new route from where Laura is, starting with "Turn around." because the new route goes back the way she came. Walking into the wrong room also works: Theia replans from inside it.
 3. Follow the new route: "Walk N steps to the elevator. Then take the elevator down to Floor 1." At the elevator press **E** (or **Ride elevator**). Theia says "You are on Floor 1." with the next direction, and the floor plan switches.
 4. Optional, signal loss: turn off **Beacon signal**. Theia says "Location lost. Please stop walking." and offers **Find location** or **Stop navigation**. Turn it back on: "Location found. Resuming navigation."
 
