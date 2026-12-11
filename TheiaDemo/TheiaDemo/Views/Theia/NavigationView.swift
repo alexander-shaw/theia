@@ -112,6 +112,7 @@ struct TurnProgressView: View {
         case .right: return "arrow.turn.up.right"
         case .straight: return "arrow.up"
         case .arrive: return "mappin.and.ellipse"
+        case .floorChange: return "arrow.up.arrow.down.square"
         }
     }
 
@@ -125,6 +126,8 @@ struct TurnProgressView: View {
             return "Straight for \(steps)"
         case .arrive:
             return progress.stepsToTurn == 0 ? "Arriving" : "Arrive in \(steps)"
+        case .floorChange:
+            return progress.stepsToTurn == 0 ? "Change floors here" : "Change floors in \(steps)"
         }
     }
 

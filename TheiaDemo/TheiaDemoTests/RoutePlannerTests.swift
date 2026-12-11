@@ -72,10 +72,26 @@ final class RoutePlannerTests: XCTestCase {
         XCTAssertEqual(planner.plan(from: GridPoint(x: 7, y: 26), to: "nowhere"), .unknownDestination("nowhere"))
     }
 
-    func testStartOffTheGraphHasNoRoute() throws {
+    func testStartOffTheGraphWalksToTheNearestHallwayFirst() throws {
+        let planner = RoutePlanner(building: try bundled())
+        // (8, 26) is inside the lobby but not on a hallway segment.
+        guard case .route(let r) = planner.plan(from: GridPoint(x: 8, y: 26), to: "room302") else {
+            return XCTFail("expected a route from inside the lobby")
+        }
+        XCTAssertEqual(r.points.first, GridPoint(x: 8, y: 26))
+        XCTAssertEqual(r.cells.last, try bundled().location("room302")?.point)
+        // Every step moves one cell.
+        var previous = GridPoint(x: 8, y: 26)
+        for cell in r.cells {
+            XCTAssertEqual(previous.manhattan(to: cell), 1)
+            previous = cell
+        }
+    }
+
+    func testStartInsideAWallHasNoRoute() throws {
         let planner = RoutePlanner(building: try bundled())
         XCTAssertEqual(
-            planner.plan(from: GridPoint(x: 8, y: 26), to: "room302"),
+            planner.plan(from: GridPoint(x: 0, y: 0), to: "room302"),
             .noRoute("Current location is not on a known path")
         )
     }

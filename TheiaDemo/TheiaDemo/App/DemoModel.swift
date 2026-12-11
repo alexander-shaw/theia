@@ -131,6 +131,8 @@ final class DemoModel: ObservableObject {
             setSignal(available: !emitter.signalAvailable)
         case .repeatInstruction:
             repeatInstruction()
+        case .ride:
+            simulator.ride()
         }
     }
 
@@ -338,7 +340,8 @@ final class DemoModel: ObservableObject {
     /// Tells the person where Theia thinks they are, and the next direction when navigating.
     func sayWhereAmI() {
         let place = theiaEstimate?.description ?? "an unknown place"
-        var text = theiaStatus == .lost ? "Your location is not known right now." : "You are near \(place)."
+        let floor = theiaEstimate.flatMap { building.floor(at: $0.point) }.map { ", on \($0.name)" } ?? ""
+        var text = theiaStatus == .lost ? "Your location is not known right now." : "You are near \(place)\(floor)."
         if navState.isNavigating, let instruction = navInstruction {
             if let progress = navProgress, progress.turn == .left || progress.turn == .right, progress.stepsToTurn > 0 {
                 let steps = progress.stepsToTurn == 1 ? "1 step" : "\(progress.stepsToTurn) steps"

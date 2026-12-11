@@ -9,6 +9,12 @@ struct FloorPlanView: View {
     let estimated: GridPoint?
     let route: [GridPoint]
     let activeBeaconIDs: Set<String>
+    /// The part of the grid to draw (one floor). nil draws the whole grid.
+    var viewport: GridRect? = nil
+
+    private var view: GridRect {
+        viewport ?? GridRect(x: 0, y: 0, width: building.width, height: building.height)
+    }
 
     private static let personColor = Color(red: 0.0, green: 0.4, blue: 0.4)
     private static let estimateColor = Color.orange
@@ -20,7 +26,7 @@ struct FloorPlanView: View {
         Canvas { context, size in
             draw(&context, size: size)
         }
-        .aspectRatio(CGFloat(building.width) / CGFloat(max(1, building.height)), contentMode: .fit)
+        .aspectRatio(CGFloat(view.width) / CGFloat(max(1, view.height)), contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel(accessibilitySummary)
     }
@@ -41,10 +47,12 @@ struct FloorPlanView: View {
     }
 
     private func draw(_ context: inout GraphicsContext, size: CGSize) {
-        guard building.width > 0, building.height > 0 else { return }
-        let cell = min(size.width / CGFloat(building.width), size.height / CGFloat(building.height))
-        let originX = (size.width - cell * CGFloat(building.width)) / 2
-        let originY = (size.height - cell * CGFloat(building.height)) / 2
+        let view = self.view
+        guard view.width > 0, view.height > 0 else { return }
+        let cell = min(size.width / CGFloat(view.width), size.height / CGFloat(view.height))
+        // Grid coordinates are absolute; the origin is shifted so the viewport fills the canvas.
+        let originX = (size.width - cell * CGFloat(view.width)) / 2 - CGFloat(view.x) * cell
+        let originY = (size.height - cell * CGFloat(view.height)) / 2 - CGFloat(view.y) * cell
 
         func rect(_ r: GridRect) -> CGRect {
             CGRect(
@@ -62,12 +70,9 @@ struct FloorPlanView: View {
         }
 
         // Building outline.
-        let outline = CGRect(
-            x: originX,
-            y: originY,
-            width: cell * CGFloat(building.width),
-            height: cell * CGFloat(building.height)
-        )
+        let outline = rect(view)
+        // Other floors share the grid; draw only this one.
+        context.clip(to: Path(outline))
         context.fill(
             Path(roundedRect: outline, cornerRadius: cell * 0.4),
             with: .color(Color(red: 0.95, green: 0.97, blue: 0.98))
@@ -75,8 +80,8 @@ struct FloorPlanView: View {
         // Blueprint-style dot grid: one dot per walkable cell corner.
         var grid = Path()
         let dot = max(0.6, cell * 0.05)
-        for gx in 0...building.width {
-            for gy in 0...building.height {
+        for gx in view.x...(view.x + view.width) {
+            for gy in view.y...(view.y + view.height) {
                 let p = CGPoint(x: originX + CGFloat(gx) * cell, y: originY + CGFloat(gy) * cell)
                 grid.addEllipse(in: CGRect(x: p.x - dot, y: p.y - dot, width: dot * 2, height: dot * 2))
             }
@@ -135,7 +140,7 @@ struct FloorPlanView: View {
         let labelFont = Font.system(size: max(8, cell * 0.5), weight: .semibold)
         for location in building.destinations {
             let room = building.areas.first {
-                $0.kind == .room && $0.id.replacingOccurrences(of: "_", with: "") == location.id
+                $0.kind == .room && $0.rect.contains(location.point)
             }
             let point: CGPoint
             let anchor: UnitPoint
@@ -143,17 +148,18 @@ struct FloorPlanView: View {
                 let r = rect(room.rect)
                 point = CGPoint(x: r.midX, y: r.minY + cell * 0.6)
                 anchor = .top
-            } else if location.kind == .entrance, let lobby = building.areas.first(where: { $0.kind == .lobby }) {
+            } else if location.kind == .entrance,
+                      let lobby = building.areas.first(where: { $0.kind == .lobby && $0.rect.contains(location.point) }) {
                 let r = rect(lobby.rect)
                 point = CGPoint(x: r.maxX + cell * 0.3, y: r.midY)
                 anchor = .leading
             } else {
                 let c = center(location.point)
                 let top = c.y - cell * 0.75
-                if location.point.x < building.width / 4 {
+                if location.point.x - view.x < view.width / 4 {
                     point = CGPoint(x: c.x - cell * 0.5, y: top)
                     anchor = .bottomLeading
-                } else if location.point.x > building.width * 3 / 4 {
+                } else if location.point.x - view.x > view.width * 3 / 4 {
                     point = CGPoint(x: c.x + cell * 0.5, y: top)
                     anchor = .bottomTrailing
                 } else {
@@ -178,13 +184,21 @@ struct FloorPlanView: View {
         }
 
         // Route, starting from the person when known.
-        var points: [CGPoint] = []
-        if let person, !route.isEmpty { points.append(center(person)) }
-        points.append(contentsOf: route.map { center($0) })
+        var cells: [GridPoint] = []
+        if let person, !route.isEmpty { cells.append(person) }
+        cells.append(contentsOf: route)
+        let points = cells.map { center($0) }
         if points.count > 1 {
             var path = Path()
             path.move(to: points[0])
-            for point in points.dropFirst() { path.addLine(to: point) }
+            for index in 1..<cells.count {
+                // An elevator or stairs ride jumps to another floor: lift the pen.
+                if cells[index].manhattan(to: cells[index - 1]) > 1 {
+                    path.move(to: points[index])
+                } else {
+                    path.addLine(to: points[index])
+                }
+            }
             // Soft glow under a solid line.
             context.stroke(
                 path,

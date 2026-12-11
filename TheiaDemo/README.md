@@ -10,7 +10,11 @@ The app has two connected views:
 
 Theia is an iPhone app. For the demo, run it on an **iPad simulator in landscape**: Theia appears as a phone-sized screen on the left and the presenter simulation on the right, both live at the same time. On an iPhone simulator the two views are tabs instead.
 
-The simulated floor has eleven destinations: eight rooms off a main corridor (each with a door), the elevators, the stairwell and the main entrance. Routes leave the starting room through its door, turn through the corridors, and enter the destination room through its door.
+The simulated building has two floors and 22 destinations, linked by an elevator (west end) and a stairwell (east end):
+- **Floor 3**: eight rooms off a main corridor (301, 302, Computer Lab 305, Library 306, 303, Restroom, Coffee Shop, Meeting Room 310), the elevators, the stairwell, the main entrance and a support pillar.
+- **Floor 1**: two parallel corridors joined at both ends and in the middle (so there is more than one way round), Rooms 101 to 104, 106 and 107, Auditorium 105, the Cafeteria, the Front Office, a restroom and the Front Entrance.
+
+Routes go from any room to any other, on the same floor or across floors: they leave the starting room through its door, turn through the corridors, take the elevator or stairs when the destination is on the other floor ("Walk 9 steps to the elevator. Then take the elevator down to Floor 1."), and enter the destination room through its door. The presenter's floor plan shows the floor the person is on and switches after a ride.
 
 ## Requirements
 
@@ -23,7 +27,7 @@ The simulated floor has eleven destinations: eight rooms off a main corridor (ea
 2. Choose the **TheiaDemo** scheme and an iPad simulator (for example "iPad Air 11-inch" or "iPad Pro 13-inch"), then press **Cmd+R**.
 3. Rotate the simulator to landscape (**Cmd+Left Arrow**). Theia and the presenter now show side by side. (On an iPhone simulator, switch between the **Theia** and **Presenter** tabs instead.)
 4. Make sure **I/O > Keyboard > Connect Hardware Keyboard** is on in the Simulator, so the Mac's arrow keys reach the app.
-5. **Arrow keys** (or W A S D) walk the simulated person one cell at a time. **F** simulates a fall, **L** toggles the beacon signal, **R** repeats the current instruction. Click once on the phone screen so the Mac keyboard goes to the app, not to Xcode's editor. The on-screen arrow pad does the same thing.
+5. **Arrow keys** (or W A S D) walk the simulated person one cell at a time. **E** rides the elevator or takes the stairs when the person stands at one, **F** simulates a fall, **L** toggles the beacon signal, **R** repeats the current instruction. Click once on the phone screen so the Mac keyboard goes to the app, not to Xcode's editor. The on-screen arrow pad does the same thing.
    For the smoothest demo use a wide screen (an iPad simulator in landscape, or **My Mac (Designed for iPad)**): Theia and the presenter then appear side by side. The scheme runs without the debugger attached, which keeps the app responsive on a busy Mac.
 6. Press **F** (or **Simulate fall**) to trigger the fall alert.
 7. Turn off **Beacon signal** to simulate signal loss.
@@ -60,6 +64,11 @@ Before each scenario, in the presenter pick a **Start at** location and press **
 4. During navigation, press **Voice command** and say "where am I" (Theia answers with its location and the steps to the next turn), "repeat", "stop", "emergency", or another room name to change destination.
 
 Spoken directions use the best installed US English voice. For a more natural voice, download an Enhanced or Premium voice inside the Simulator: Settings app > Accessibility > Spoken Content > Voices > English, then relaunch Theia.
+
+### Room to room across floors, and wrong turns
+1. Start at **Room 302**, then Reset. Navigate to **Room 102**.
+2. Theia says "Walk 5 steps through the door. Then turn right." then "Walk 9 steps to the elevator. Then take the elevator down to Floor 1." At the elevator press **E** (or **Ride elevator** in the presenter). Theia says "You are on Floor 1." and the next direction, and the floor plan switches to Floor 1.
+3. Wrong turn: at any turn, walk the other way. After about three steps away from the route Theia says "Off route. Recalculating." and gives a new route from where the person is, including from inside the wrong room.
 
 ### Live signal processing (what Theia computes)
 The presenter's **Live signal processing** panel shows Theia's positioning pipeline running five times a second:
@@ -136,3 +145,4 @@ TheiaDemo/
 | 19 | Speech: better voice and audio session, hands-free listening, voice commands during navigation | Done |
 | 20 | Realistic floor (8 rooms with doors, elevators, stairs), door-aware directions, iPad side-by-side layout, faster launch | Done |
 | 21 | Polished interface: colored headers, filled primary and red emergency buttons with icons, phone frame in the side-by-side view, presenter cards, redrawn floor plan with walls and doors | Done |
+| 23 | Second floor (Floor 1) with elevator and stairs, room-to-room routes across floors, routing from anywhere inside a room after a wrong turn, end-to-end tests | Done |

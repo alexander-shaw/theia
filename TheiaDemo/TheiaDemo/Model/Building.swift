@@ -70,10 +70,33 @@ struct Location: Codable, Hashable, Identifiable {
     let aliases: [String]
 }
 
-/// An undirected, axis-aligned straight hallway segment between two locations.
+/// An undirected link between two locations. Without a kind it is an axis-aligned straight hallway segment.
+/// With a kind it is an elevator or staircase between floors: no cells are walked, the ride has a fixed cost.
 struct Connection: Codable, Hashable {
+    enum Kind: String, Codable {
+        case elevator, stairs
+
+        /// Route cost in steps. The elevator is preferred when both are about as far.
+        var cost: Int {
+            switch self {
+            case .elevator: return 8
+            case .stairs: return 12
+            }
+        }
+    }
+
     let from: String
     let to: String
+    var kind: Kind? = nil
+}
+
+/// One floor of the building: its own region of the grid. Floors never share walkable cells.
+struct Floor: Codable, Hashable, Identifiable {
+    let id: String
+    let name: String
+    /// Higher is further up.
+    let level: Int
+    let rect: GridRect
 }
 
 /// A cell is in range of a beacon when its Manhattan distance is at most `radius`.
@@ -102,6 +125,8 @@ struct Building: Codable, Equatable {
     let connections: [Connection]
     let beacons: [Beacon]
     let obstacles: [Obstacle]
+    /// Floors, when the building has more than one. nil means the whole grid is one floor.
+    var floors: [Floor]? = nil
 
     func location(_ id: String) -> Location? {
         locations.first { $0.id == id }
@@ -124,12 +149,48 @@ struct Building: Codable, Equatable {
     }
 
     /// Steps along the straight segment between two connected locations, or nil if not connected.
+    /// An elevator or stairs link returns its fixed cost.
     func length(from: String, to: String) -> Int? {
-        let connected = connections.contains {
+        guard let connection = connections.first(where: {
             ($0.from == from && $0.to == to) || ($0.from == to && $0.to == from)
-        }
-        guard connected, let a = location(from), let b = location(to) else { return nil }
+        }), let a = location(from), let b = location(to) else { return nil }
+        if let kind = connection.kind { return kind.cost }
         return a.point.manhattan(to: b.point)
+    }
+
+    /// The elevator or stairs link between two locations, if there is one.
+    func transition(between a: String, and b: String) -> Connection? {
+        connections.first {
+            $0.kind != nil && (($0.from == a && $0.to == b) || ($0.from == b && $0.to == a))
+        }
+    }
+
+    /// Where an elevator or stairs at this cell leads (the other end's cell), if the cell is one.
+    func transitionTarget(from p: GridPoint) -> (kind: Connection.Kind, to: GridPoint)? {
+        guard let here = locations.first(where: { $0.point == p }) else { return nil }
+        for connection in connections {
+            guard let kind = connection.kind else { continue }
+            let otherID: String
+            if connection.from == here.id {
+                otherID = connection.to
+            } else if connection.to == here.id {
+                otherID = connection.from
+            } else {
+                continue
+            }
+            if let other = location(otherID) { return (kind, other.point) }
+        }
+        return nil
+    }
+
+    /// The floor a cell is on, or nil for a single-floor building.
+    func floor(at p: GridPoint) -> Floor? {
+        floors?.first { $0.rect.contains(p) }
+    }
+
+    /// The part of the grid to draw for a cell: its floor, or the whole grid.
+    func viewport(for p: GridPoint) -> GridRect {
+        floor(at: p)?.rect ?? GridRect(x: 0, y: 0, width: width, height: height)
     }
 
     func isWalkable(_ p: GridPoint) -> Bool {
@@ -175,6 +236,13 @@ struct Building: Codable, Equatable {
 
         for connection in connections {
             let label = "Connection \(connection.from)-\(connection.to)"
+            if connection.kind != nil {
+                // Elevator or stairs: a link between floors, not a walked segment.
+                if location(connection.from) == nil { problems.append("\(label): unknown location \(connection.from)") }
+                if location(connection.to) == nil { problems.append("\(label): unknown location \(connection.to)") }
+                if location(connection.from) != nil, location(connection.to) != nil { validEdges.append(connection) }
+                continue
+            }
             guard let a = location(connection.from), let b = location(connection.to) else {
                 if !locationIDs.contains(connection.from) {
                     problems.append("\(label): unknown location \(connection.from)")

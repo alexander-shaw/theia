@@ -1,7 +1,7 @@
 {
-  "name": "Engineering Building, 3rd floor (simulated)",
+  "name": "Engineering Building, floors 1 and 3 (simulated)",
   "width": 31,
-  "height": 26,
+  "height": 62,
   "areas": [
     {
       "id": "hall_main",
@@ -199,6 +199,276 @@
       "rect": {
         "x": 26,
         "y": 13,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "f1_hall_n",
+      "kind": "hallway",
+      "rect": {
+        "x": 1,
+        "y": 42,
+        "width": 29,
+        "height": 1
+      }
+    },
+    {
+      "id": "f1_hall_s",
+      "kind": "hallway",
+      "rect": {
+        "x": 1,
+        "y": 54,
+        "width": 29,
+        "height": 1
+      }
+    },
+    {
+      "id": "f1_hall_w",
+      "kind": "hallway",
+      "rect": {
+        "x": 1,
+        "y": 43,
+        "width": 1,
+        "height": 11
+      }
+    },
+    {
+      "id": "f1_hall_e",
+      "kind": "hallway",
+      "rect": {
+        "x": 29,
+        "y": 43,
+        "width": 1,
+        "height": 11
+      }
+    },
+    {
+      "id": "f1_hall_c",
+      "kind": "hallway",
+      "rect": {
+        "x": 15,
+        "y": 43,
+        "width": 1,
+        "height": 11
+      }
+    },
+    {
+      "id": "f1_hall_c2",
+      "kind": "hallway",
+      "rect": {
+        "x": 15,
+        "y": 55,
+        "width": 1,
+        "height": 2
+      }
+    },
+    {
+      "id": "f1_lobby",
+      "kind": "lobby",
+      "rect": {
+        "x": 13,
+        "y": 57,
+        "width": 5,
+        "height": 5
+      }
+    },
+    {
+      "id": "room_101",
+      "kind": "room",
+      "rect": {
+        "x": 2,
+        "y": 37,
+        "width": 6,
+        "height": 4
+      }
+    },
+    {
+      "id": "door_room_101",
+      "kind": "door",
+      "rect": {
+        "x": 4,
+        "y": 41,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "room_102",
+      "kind": "room",
+      "rect": {
+        "x": 9,
+        "y": 37,
+        "width": 5,
+        "height": 4
+      }
+    },
+    {
+      "id": "door_room_102",
+      "kind": "door",
+      "rect": {
+        "x": 11,
+        "y": 41,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "room_103",
+      "kind": "room",
+      "rect": {
+        "x": 17,
+        "y": 37,
+        "width": 5,
+        "height": 4
+      }
+    },
+    {
+      "id": "door_room_103",
+      "kind": "door",
+      "rect": {
+        "x": 19,
+        "y": 41,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "room_104",
+      "kind": "room",
+      "rect": {
+        "x": 23,
+        "y": 37,
+        "width": 6,
+        "height": 4
+      }
+    },
+    {
+      "id": "door_room_104",
+      "kind": "door",
+      "rect": {
+        "x": 26,
+        "y": 41,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "auditorium",
+      "kind": "room",
+      "rect": {
+        "x": 3,
+        "y": 44,
+        "width": 11,
+        "height": 9
+      }
+    },
+    {
+      "id": "door_auditorium",
+      "kind": "door",
+      "rect": {
+        "x": 8,
+        "y": 43,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "cafeteria",
+      "kind": "room",
+      "rect": {
+        "x": 17,
+        "y": 44,
+        "width": 11,
+        "height": 9
+      }
+    },
+    {
+      "id": "door_cafeteria",
+      "kind": "door",
+      "rect": {
+        "x": 22,
+        "y": 53,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "front_office",
+      "kind": "room",
+      "rect": {
+        "x": 2,
+        "y": 56,
+        "width": 5,
+        "height": 5
+      }
+    },
+    {
+      "id": "door_front_office",
+      "kind": "door",
+      "rect": {
+        "x": 4,
+        "y": 55,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "room_106",
+      "kind": "room",
+      "rect": {
+        "x": 8,
+        "y": 56,
+        "width": 4,
+        "height": 5
+      }
+    },
+    {
+      "id": "door_room_106",
+      "kind": "door",
+      "rect": {
+        "x": 10,
+        "y": 55,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "room_107",
+      "kind": "room",
+      "rect": {
+        "x": 19,
+        "y": 56,
+        "width": 4,
+        "height": 5
+      }
+    },
+    {
+      "id": "door_room_107",
+      "kind": "door",
+      "rect": {
+        "x": 20,
+        "y": 55,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "restroom_1",
+      "kind": "room",
+      "rect": {
+        "x": 24,
+        "y": 56,
+        "width": 5,
+        "height": 5
+      }
+    },
+    {
+      "id": "door_restroom_1",
+      "kind": "door",
+      "rect": {
+        "x": 26,
+        "y": 55,
         "width": 1,
         "height": 1
       }
@@ -499,6 +769,388 @@
         "meeting room",
         "room 310"
       ]
+    },
+    {
+      "id": "f1_nw",
+      "name": "Floor 1 northwest corner",
+      "kind": "junction",
+      "point": {
+        "x": 1,
+        "y": 42
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_n101",
+      "name": "Hallway by Room 101",
+      "kind": "junction",
+      "point": {
+        "x": 4,
+        "y": 42
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_naud",
+      "name": "Hallway by Auditorium",
+      "kind": "junction",
+      "point": {
+        "x": 8,
+        "y": 42
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_n102",
+      "name": "Hallway by Room 102",
+      "kind": "junction",
+      "point": {
+        "x": 11,
+        "y": 42
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_nc",
+      "name": "Floor 1 north junction",
+      "kind": "junction",
+      "point": {
+        "x": 15,
+        "y": 42
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_n103",
+      "name": "Hallway by Room 103",
+      "kind": "junction",
+      "point": {
+        "x": 19,
+        "y": 42
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_n104",
+      "name": "Hallway by Room 104",
+      "kind": "junction",
+      "point": {
+        "x": 26,
+        "y": 42
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_ne",
+      "name": "Floor 1 northeast corner",
+      "kind": "junction",
+      "point": {
+        "x": 29,
+        "y": 42
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_center",
+      "name": "Floor 1 center hallway",
+      "kind": "junction",
+      "point": {
+        "x": 15,
+        "y": 48
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_sw",
+      "name": "Floor 1 southwest corner",
+      "kind": "junction",
+      "point": {
+        "x": 1,
+        "y": 54
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_s4",
+      "name": "Hallway by Front Office",
+      "kind": "junction",
+      "point": {
+        "x": 4,
+        "y": 54
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_s106",
+      "name": "Hallway by Room 106",
+      "kind": "junction",
+      "point": {
+        "x": 10,
+        "y": 54
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_sc",
+      "name": "Floor 1 south junction",
+      "kind": "junction",
+      "point": {
+        "x": 15,
+        "y": 54
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_s107",
+      "name": "Hallway by Room 107",
+      "kind": "junction",
+      "point": {
+        "x": 20,
+        "y": 54
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_scaf",
+      "name": "Hallway by Cafeteria",
+      "kind": "junction",
+      "point": {
+        "x": 22,
+        "y": 54
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_s110",
+      "name": "Hallway by Floor 1 restroom",
+      "kind": "junction",
+      "point": {
+        "x": 26,
+        "y": 54
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "f1_se",
+      "name": "Floor 1 southeast corner",
+      "kind": "junction",
+      "point": {
+        "x": 29,
+        "y": 54
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "elevators1",
+      "name": "Elevators, Floor 1",
+      "kind": "amenity",
+      "point": {
+        "x": 1,
+        "y": 48
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "stairs1",
+      "name": "Stairwell, Floor 1",
+      "kind": "amenity",
+      "point": {
+        "x": 29,
+        "y": 48
+      },
+      "isDestination": false,
+      "aliases": []
+    },
+    {
+      "id": "front_entrance",
+      "name": "Front Entrance",
+      "kind": "entrance",
+      "point": {
+        "x": 15,
+        "y": 60
+      },
+      "isDestination": true,
+      "aliases": [
+        "front entrance",
+        "front door",
+        "ground floor entrance",
+        "lobby"
+      ]
+    },
+    {
+      "id": "room101",
+      "name": "Room 101",
+      "kind": "room",
+      "point": {
+        "x": 4,
+        "y": 38
+      },
+      "isDestination": true,
+      "aliases": [
+        "101",
+        "one oh one",
+        "one zero one",
+        "room 101"
+      ]
+    },
+    {
+      "id": "room102",
+      "name": "Room 102",
+      "kind": "room",
+      "point": {
+        "x": 11,
+        "y": 38
+      },
+      "isDestination": true,
+      "aliases": [
+        "102",
+        "one oh two",
+        "one zero two",
+        "room 102"
+      ]
+    },
+    {
+      "id": "room103",
+      "name": "Room 103",
+      "kind": "room",
+      "point": {
+        "x": 19,
+        "y": 38
+      },
+      "isDestination": true,
+      "aliases": [
+        "103",
+        "one oh three",
+        "one zero three",
+        "room 103"
+      ]
+    },
+    {
+      "id": "room104",
+      "name": "Room 104",
+      "kind": "room",
+      "point": {
+        "x": 26,
+        "y": 38
+      },
+      "isDestination": true,
+      "aliases": [
+        "104",
+        "one oh four",
+        "one zero four",
+        "room 104"
+      ]
+    },
+    {
+      "id": "auditorium",
+      "name": "Auditorium 105",
+      "kind": "room",
+      "point": {
+        "x": 8,
+        "y": 48
+      },
+      "isDestination": true,
+      "aliases": [
+        "105",
+        "one oh five",
+        "auditorium",
+        "room 105"
+      ]
+    },
+    {
+      "id": "cafeteria",
+      "name": "Cafeteria",
+      "kind": "amenity",
+      "point": {
+        "x": 22,
+        "y": 48
+      },
+      "isDestination": true,
+      "aliases": [
+        "cafeteria",
+        "lunch",
+        "food"
+      ]
+    },
+    {
+      "id": "front_office",
+      "name": "Front Office",
+      "kind": "room",
+      "point": {
+        "x": 4,
+        "y": 58
+      },
+      "isDestination": true,
+      "aliases": [
+        "office",
+        "front office",
+        "main office"
+      ]
+    },
+    {
+      "id": "room106",
+      "name": "Room 106",
+      "kind": "room",
+      "point": {
+        "x": 10,
+        "y": 58
+      },
+      "isDestination": true,
+      "aliases": [
+        "106",
+        "one oh six",
+        "one zero six",
+        "room 106"
+      ]
+    },
+    {
+      "id": "room107",
+      "name": "Room 107",
+      "kind": "room",
+      "point": {
+        "x": 20,
+        "y": 58
+      },
+      "isDestination": true,
+      "aliases": [
+        "107",
+        "one oh seven",
+        "one zero seven",
+        "room 107"
+      ]
+    },
+    {
+      "id": "restroom1",
+      "name": "Restroom, Floor 1",
+      "kind": "amenity",
+      "point": {
+        "x": 26,
+        "y": 58
+      },
+      "isDestination": true,
+      "aliases": [
+        "first floor restroom",
+        "downstairs restroom",
+        "restroom floor 1"
+      ]
     }
   ],
   "connections": [
@@ -585,6 +1237,140 @@
     {
       "from": "hall_east",
       "to": "stairs"
+    },
+    {
+      "from": "f1_nw",
+      "to": "f1_n101"
+    },
+    {
+      "from": "f1_n101",
+      "to": "f1_naud"
+    },
+    {
+      "from": "f1_naud",
+      "to": "f1_n102"
+    },
+    {
+      "from": "f1_n102",
+      "to": "f1_nc"
+    },
+    {
+      "from": "f1_nc",
+      "to": "f1_n103"
+    },
+    {
+      "from": "f1_n103",
+      "to": "f1_n104"
+    },
+    {
+      "from": "f1_n104",
+      "to": "f1_ne"
+    },
+    {
+      "from": "f1_sw",
+      "to": "f1_s4"
+    },
+    {
+      "from": "f1_s4",
+      "to": "f1_s106"
+    },
+    {
+      "from": "f1_s106",
+      "to": "f1_sc"
+    },
+    {
+      "from": "f1_sc",
+      "to": "f1_s107"
+    },
+    {
+      "from": "f1_s107",
+      "to": "f1_scaf"
+    },
+    {
+      "from": "f1_scaf",
+      "to": "f1_s110"
+    },
+    {
+      "from": "f1_s110",
+      "to": "f1_se"
+    },
+    {
+      "from": "f1_nw",
+      "to": "elevators1"
+    },
+    {
+      "from": "elevators1",
+      "to": "f1_sw"
+    },
+    {
+      "from": "f1_ne",
+      "to": "stairs1"
+    },
+    {
+      "from": "stairs1",
+      "to": "f1_se"
+    },
+    {
+      "from": "f1_nc",
+      "to": "f1_center"
+    },
+    {
+      "from": "f1_center",
+      "to": "f1_sc"
+    },
+    {
+      "from": "f1_sc",
+      "to": "front_entrance"
+    },
+    {
+      "from": "f1_n101",
+      "to": "room101"
+    },
+    {
+      "from": "f1_naud",
+      "to": "auditorium"
+    },
+    {
+      "from": "f1_n102",
+      "to": "room102"
+    },
+    {
+      "from": "f1_n103",
+      "to": "room103"
+    },
+    {
+      "from": "f1_n104",
+      "to": "room104"
+    },
+    {
+      "from": "f1_s4",
+      "to": "front_office"
+    },
+    {
+      "from": "f1_s106",
+      "to": "room106"
+    },
+    {
+      "from": "f1_s107",
+      "to": "room107"
+    },
+    {
+      "from": "f1_scaf",
+      "to": "cafeteria"
+    },
+    {
+      "from": "f1_s110",
+      "to": "restroom1"
+    },
+    {
+      "from": "elevators",
+      "to": "elevators1",
+      "kind": "elevator"
+    },
+    {
+      "from": "stairs",
+      "to": "stairs1",
+      "kind": "stairs"
     }
   ],
   "beacons": [
@@ -767,6 +1553,186 @@
       },
       "radius": 1,
       "locationID": "stairs"
+    },
+    {
+      "id": "B21",
+      "point": {
+        "x": 1,
+        "y": 48
+      },
+      "radius": 1,
+      "locationID": "elevators1"
+    },
+    {
+      "id": "B22",
+      "point": {
+        "x": 4,
+        "y": 38
+      },
+      "radius": 1,
+      "locationID": "room101"
+    },
+    {
+      "id": "B23",
+      "point": {
+        "x": 11,
+        "y": 38
+      },
+      "radius": 1,
+      "locationID": "room102"
+    },
+    {
+      "id": "B24",
+      "point": {
+        "x": 19,
+        "y": 38
+      },
+      "radius": 1,
+      "locationID": "room103"
+    },
+    {
+      "id": "B25",
+      "point": {
+        "x": 26,
+        "y": 38
+      },
+      "radius": 1,
+      "locationID": "room104"
+    },
+    {
+      "id": "B26",
+      "point": {
+        "x": 8,
+        "y": 42
+      },
+      "radius": 1,
+      "locationID": "f1_naud"
+    },
+    {
+      "id": "B27",
+      "point": {
+        "x": 15,
+        "y": 42
+      },
+      "radius": 1,
+      "locationID": "f1_nc"
+    },
+    {
+      "id": "B28",
+      "point": {
+        "x": 26,
+        "y": 42
+      },
+      "radius": 1,
+      "locationID": "f1_n104"
+    },
+    {
+      "id": "B29",
+      "point": {
+        "x": 8,
+        "y": 48
+      },
+      "radius": 1,
+      "locationID": "auditorium"
+    },
+    {
+      "id": "B30",
+      "point": {
+        "x": 15,
+        "y": 48
+      },
+      "radius": 1,
+      "locationID": "f1_center"
+    },
+    {
+      "id": "B31",
+      "point": {
+        "x": 22,
+        "y": 48
+      },
+      "radius": 1,
+      "locationID": "cafeteria"
+    },
+    {
+      "id": "B32",
+      "point": {
+        "x": 29,
+        "y": 48
+      },
+      "radius": 1,
+      "locationID": "stairs1"
+    },
+    {
+      "id": "B33",
+      "point": {
+        "x": 4,
+        "y": 54
+      },
+      "radius": 1,
+      "locationID": "f1_s4"
+    },
+    {
+      "id": "B34",
+      "point": {
+        "x": 15,
+        "y": 54
+      },
+      "radius": 1,
+      "locationID": "f1_sc"
+    },
+    {
+      "id": "B35",
+      "point": {
+        "x": 22,
+        "y": 54
+      },
+      "radius": 1,
+      "locationID": "f1_scaf"
+    },
+    {
+      "id": "B36",
+      "point": {
+        "x": 4,
+        "y": 58
+      },
+      "radius": 1,
+      "locationID": "front_office"
+    },
+    {
+      "id": "B37",
+      "point": {
+        "x": 10,
+        "y": 58
+      },
+      "radius": 1,
+      "locationID": "room106"
+    },
+    {
+      "id": "B38",
+      "point": {
+        "x": 20,
+        "y": 58
+      },
+      "radius": 1,
+      "locationID": "room107"
+    },
+    {
+      "id": "B39",
+      "point": {
+        "x": 26,
+        "y": 58
+      },
+      "radius": 1,
+      "locationID": "restroom1"
+    },
+    {
+      "id": "B40",
+      "point": {
+        "x": 15,
+        "y": 60
+      },
+      "radius": 1,
+      "locationID": "front_entrance"
     }
   ],
   "obstacles": [
@@ -779,6 +1745,30 @@
       },
       "nearLocationID": "pillar_w",
       "guidance": "Pillar ahead. Take 2 steps to the left."
+    }
+  ],
+  "floors": [
+    {
+      "id": "floor3",
+      "name": "Floor 3",
+      "level": 3,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 31,
+        "height": 26
+      }
+    },
+    {
+      "id": "floor1",
+      "name": "Floor 1",
+      "level": 1,
+      "rect": {
+        "x": 0,
+        "y": 36,
+        "width": 31,
+        "height": 26
+      }
     }
   ]
 }

@@ -202,22 +202,35 @@ struct RSSIBarRow: View {
 struct SignalOverlayView: View {
     @ObservedObject var monitor: SignalMonitor
     let building: Building
+    /// The floor being drawn (same as the floor plan's). nil draws the whole grid.
+    var viewport: GridRect? = nil
+
+    private var view: GridRect {
+        viewport ?? GridRect(x: 0, y: 0, width: building.width, height: building.height)
+    }
 
     var body: some View {
         Canvas { context, size in
             draw(&context, size: size)
         }
-        .aspectRatio(CGFloat(building.width) / CGFloat(max(1, building.height)), contentMode: .fit)
+        .aspectRatio(CGFloat(view.width) / CGFloat(max(1, view.height)), contentMode: .fit)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
     private func draw(_ context: inout GraphicsContext, size: CGSize) {
-        guard building.width > 0, building.height > 0, let fix = monitor.fix else { return }
+        let view = self.view
+        guard view.width > 0, view.height > 0, let fix = monitor.fix else { return }
         // Same geometry as FloorPlanView.
-        let cell = min(size.width / CGFloat(building.width), size.height / CGFloat(building.height))
-        let originX = (size.width - cell * CGFloat(building.width)) / 2
-        let originY = (size.height - cell * CGFloat(building.height)) / 2
+        let cell = min(size.width / CGFloat(view.width), size.height / CGFloat(view.height))
+        let originX = (size.width - cell * CGFloat(view.width)) / 2 - CGFloat(view.x) * cell
+        let originY = (size.height - cell * CGFloat(view.height)) / 2 - CGFloat(view.y) * cell
+        context.clip(to: Path(CGRect(
+            x: originX + CGFloat(view.x) * cell,
+            y: originY + CGFloat(view.y) * cell,
+            width: CGFloat(view.width) * cell,
+            height: CGFloat(view.height) * cell
+        )))
         func point(_ x: Double, _ y: Double) -> CGPoint {
             CGPoint(x: originX + (CGFloat(x) + 0.5) * cell, y: originY + (CGFloat(y) + 0.5) * cell)
         }
