@@ -65,6 +65,9 @@ final class DemoModel: ObservableObject {
     @Published var page: TheiaPage = .home
     @Published private(set) var navState: NavigationSession.State = .idle
     @Published private(set) var lastSpoken: String = ""
+    /// When Theia last started a spoken line. Hands-free listening ignores anything heard after this,
+    /// so Theia's own voice ("say I'm okay") can never answer the fall alert.
+    private(set) var lastSpokenAt = Date.distantPast
     @Published private(set) var navInstruction: String?
     @Published private(set) var navRouteCells: [GridPoint] = []
     @Published private(set) var navObstacle: Obstacle?
@@ -612,6 +615,22 @@ final class DemoModel: ObservableObject {
         }
     }
 
+    /// A spoken reply on the fall alert. Only a plain "I'm okay" cancels; anything about help calls for help.
+    func handleFallAlertVoice(_ text: String) {
+        guard emergency == .fallAlert, case .counting = fallAlert.state else { return }
+        let heard = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !heard.isEmpty else { return }
+        log.record(.user, "Fall alert voice: \"\(redacted(heard))\"")
+        switch DestinationMatcher.fallAlertReply(heard) {
+        case .okay:
+            imOkay()
+        case .callForHelp:
+            callForHelp()
+        case .unclear:
+            say("Say I'm okay, or call for help. Opening the phone in \(fallSecondsLeft) seconds.")
+        }
+    }
+
     func imOkay() {
         log.record(.user, "I'm okay pressed")
         perform(fallAlert.imOkay())
@@ -636,6 +655,7 @@ final class DemoModel: ObservableObject {
             case .speak(let text):
                 speaker.speak(text)
                 lastSpoken = text
+                lastSpokenAt = Date()
                 log.record(.speech, "Theia says: \(redacted(text))")
             case .log(let text):
                 log.record(.navigation, redacted(text))

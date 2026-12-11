@@ -66,3 +66,25 @@ struct DestinationMatcher {
         words.contains { text.contains(" \($0) ") }
     }
 }
+
+/// What the person said on the fall alert.
+enum FallAlertReply: Equatable {
+    case okay, callForHelp, unclear
+}
+
+extension DestinationMatcher {
+    /// Understands "I'm okay" and "Call for help" on the fall alert (WRS Scenario 2, FR-14).
+    /// Anything that mentions help, calling, an emergency, pain or "not okay" calls for help, so an
+    /// unclear or negative reply can never cancel the alert. Only a plain "I'm okay" (or "I'm fine") cancels it.
+    static func fallAlertReply(_ transcript: String) -> FallAlertReply {
+        let text = normalize(transcript)
+        let helpWords = [" help ", " call ", " emergency ", " hurt ", " pain ", " not ", " can t ", " cannot ", " no "]
+        if helpWords.contains(where: text.contains) { return .callForHelp }
+        let okayPhrases = [
+            " i m okay ", " im okay ", " i am okay ", " i m ok ", " im ok ", " i am ok ",
+            " i m fine ", " im fine ", " i am fine ", " okay ", " ok ", " fine ",
+        ]
+        if okayPhrases.contains(where: text.contains) { return .okay }
+        return .unclear
+    }
+}
