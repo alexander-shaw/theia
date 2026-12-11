@@ -24,7 +24,7 @@ struct SignalDashboardView: View {
                     .foregroundStyle(.orange)
             }
             stats
-            Text("Pipeline: signal strength -> Kalman filter -> distance -> trilateration -> map matching -> nearest beacon")
+            Text("Pipeline: signal strength -> Kalman filter -> distance -> trilateration -> radio map matching -> nearest beacon")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             beacons
