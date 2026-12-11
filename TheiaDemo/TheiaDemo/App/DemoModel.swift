@@ -302,6 +302,7 @@ final class DemoModel: ObservableObject {
         case .command(.emergency):
             log.record(.user, "Emergency requested by voice")
             page = .home
+            openEmergencyHelp()
         case .command(.whereAmI):
             page = .home
             sayWhereAmI()

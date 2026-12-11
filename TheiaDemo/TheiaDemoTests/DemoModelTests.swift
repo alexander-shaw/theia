@@ -159,6 +159,14 @@ final class DemoModelTests: XCTestCase {
         XCTAssertEqual(model.lastSpoken, "Glad you are okay. Alert cancelled.")
     }
 
+    func testSayingEmergencyOnSpeakDestinationOpensEmergencyHelp() throws {
+        let model = try makeModel()
+        model.beginListening()
+        model.handleSpokenText("emergency")
+        XCTAssertEqual(model.emergency, .help)
+        XCTAssertEqual(model.page, .home)
+    }
+
     func testGoingBackFromEmergencyHelpKeepsTheFallCountdownRunning() throws {
         let model = try makeModel()
         model.simulateFall()
