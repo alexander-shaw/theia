@@ -55,6 +55,15 @@ final class DemoModel: ObservableObject {
     let matcher: DestinationMatcher
     let keys: KeyRouter
     let fallAlert = FallAlert()
+    /// Where the user's settings are kept: on this device only (NFR-04, NFR-10).
+    let settingsStore: SettingsStore
+    @Published private(set) var settings: UserSettings
+    /// The Settings screens, while they are open.
+    private var setupFlow: SetupFlow?
+    @Published private(set) var setupStep: SetupFlow.Step?
+    @Published private(set) var setupDraft: UserSettings = .firstRun
+    /// The disclaimer was opened again from Home after it was acknowledged.
+    @Published private(set) var reviewingDisclaimer = false
     private var fallTimer: Timer?
 
     /// Simulated radio environment. nil means the simple proximity mode (beacon IDs only, no signal strengths).
@@ -77,6 +86,9 @@ final class DemoModel: ObservableObject {
     @Published var page: TheiaPage = .home
     @Published private(set) var navState: NavigationSession.State = .idle
     @Published private(set) var lastSpoken: String = ""
+    /// When Theia last started a spoken line. Hands-free listening ignores anything heard after this,
+    /// so Theia's own voice ("say I'm okay") can never answer the fall alert.
+    private(set) var lastSpokenAt = Date.distantPast
     @Published private(set) var navInstruction: String?
     @Published private(set) var navRouteCells: [GridPoint] = []
     @Published private(set) var navObstacle: Obstacle?
@@ -96,9 +108,12 @@ final class DemoModel: ObservableObject {
         building: Building,
         log: EventLog = EventLog(),
         speaker: Speaker = RecordingSpeaker(),
-        radioProfile: RadioProfile? = nil
+        radioProfile: RadioProfile? = nil,
+        settingsStore: SettingsStore = InMemorySettingsStore(.configured)
     ) {
         self.building = building
+        self.settingsStore = settingsStore
+        self.settings = settingsStore.load() ?? .firstRun
         self.log = log
         self.speaker = speaker
         self.navigation = NavigationSession(building: building)
@@ -113,6 +128,8 @@ final class DemoModel: ObservableObject {
         self.monitor = SignalMonitor(metersPerCell: profile.metersPerCell)
         self.radioNoise = radioProfile?.noiseSigma ?? 0
         navigation.usesFinePosition = radioProfile != nil
+        navigation.units = settings.units
+        speaker.setLanguage(settings.language.rawValue)
         navigation.fineSmoothing = (radioProfile?.noiseSigma ?? 0) > 0 ? 3 : 1
         // The closure is created in this main-actor initializer, so it runs on the main actor.
         simulator.onStep = { [weak self] point in
@@ -125,7 +142,15 @@ final class DemoModel: ObservableObject {
     static func live() -> DemoModel {
         do {
             let building = try BuildingLoader.load()
-            let model = DemoModel(building: building, speaker: SystemSpeaker(), radioProfile: .standard)
+            let store = DeviceSettingsStore()
+            // Launch with -resetSettings to start from a fresh install (first-run screens).
+            if ProcessInfo.processInfo.arguments.contains("-resetSettings") { store.erase() }
+            let model = DemoModel(
+                building: building,
+                speaker: SystemSpeaker(),
+                radioProfile: .standard,
+                settingsStore: store
+            )
             model.keys.onKey = { [weak model] key in model?.handleKey(key) }
             model.keys.start()
             model.startScanning()
@@ -133,10 +158,131 @@ final class DemoModel: ObservableObject {
                 .system,
                 "Loaded \(building.name): \(building.destinations.count) destinations, \(building.beacons.count) beacons"
             )
+            // Unit tests run inside this app; speaking the disclaimer there would only slow them down.
+            if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+                model.announceDisclaimerIfNeeded()
+            }
             return model
         } catch {
             fatalError("building.json missing or invalid: \(error)")
         }
+    }
+
+    // MARK: Settings
+
+    /// Changes the settings, saves them on this device and applies them straight away.
+    func updateSettings(_ change: (inout UserSettings) -> Void) {
+        var next = settings
+        change(&next)
+        guard next != settings else { return }
+        settings = next
+        settingsStore.save(next)
+        navigation.units = next.units
+        speaker.setLanguage(next.language.rawValue)
+    }
+
+    // MARK: Disclaimer
+
+    /// The disclaimer screen is shown on first launch until acknowledged, and whenever it is reopened.
+    var showsDisclaimer: Bool {
+        !settings.disclaimerAccepted || reviewingDisclaimer
+    }
+
+    /// Reads the disclaimer aloud on first launch.
+    func announceDisclaimerIfNeeded() {
+        guard !settings.disclaimerAccepted else { return }
+        log.record(.system, "First launch: showing the privacy and safety disclaimer")
+        say(Disclaimer.spoken)
+    }
+
+    /// Opens the disclaimer again (Home > Privacy and safety).
+    func showDisclaimer() {
+        log.record(.user, "Privacy and safety pressed")
+        reviewingDisclaimer = true
+        say(Disclaimer.spoken)
+    }
+
+    func acceptDisclaimer() {
+        log.record(.user, "I understand pressed")
+        reviewingDisclaimer = false
+        updateSettings { $0.disclaimerAccepted = true }
+        say(NavigationSession.idleText)
+    }
+
+    /// Presenter control: show the first-launch disclaimer again, as on a fresh install.
+    func resetDisclaimer() {
+        log.record(.system, "Presenter reset: first-launch disclaimer")
+        if navState != .idle { perform(navigation.stop()) }
+        setupFlow = nil
+        performSetup([])
+        page = .home
+        updateSettings { $0.disclaimerAccepted = false }
+        announceDisclaimerIfNeeded()
+    }
+
+    // MARK: Settings: language, distances and emergency contact
+
+    /// Opens Settings at the review of the saved settings.
+    func openSettings() {
+        log.record(.user, "Settings opened")
+        let flow = SetupFlow(settings: settings)
+        setupFlow = flow
+        performSetup([.speak(flow.prompt)])
+    }
+
+    func setupLanguage(_ language: AppLanguage) {
+        log.record(.user, "Language: \(language.label)")
+        performSetup(setupFlow?.chooseLanguage(language) ?? [])
+    }
+
+    func setupUnits(_ units: DistanceUnit) {
+        log.record(.user, "Units: \(units.label)")
+        performSetup(setupFlow?.chooseUnits(units) ?? [])
+    }
+
+    func setupContact(name: String, phone: String) {
+        log.record(.user, "Save contact pressed")
+        performSetup(setupFlow?.saveContact(name: name, phone: phone) ?? [])
+    }
+
+    func setupClearContact() {
+        log.record(.user, "Remove contact pressed")
+        performSetup(setupFlow?.clearContact() ?? [])
+    }
+
+    func setupEdit(_ step: SetupFlow.Step) {
+        log.record(.user, "Change setting pressed")
+        performSetup(setupFlow?.edit(step) ?? [])
+    }
+
+    /// Saves the reviewed settings on this device and closes Settings.
+    func setupSave() {
+        guard let result = setupFlow?.finish() else { return }
+        log.record(.user, "Save settings pressed")
+        updateSettings { $0 = result }
+        setupFlow = nil
+        performSetup([.log("Settings saved on this device"), .speak("Settings saved on this device. \(NavigationSession.idleText)")])
+    }
+
+    /// Closes Settings without saving.
+    func setupCancel() {
+        guard setupFlow != nil else { return }
+        log.record(.user, "Close settings pressed")
+        setupFlow = nil
+        performSetup([.speak("Settings unchanged.")])
+    }
+
+    /// Repeats the current Settings prompt.
+    func repeatSetupPrompt() {
+        guard let flow = setupFlow else { return }
+        say(flow.prompt)
+    }
+
+    private func performSetup(_ outputs: [NavigationSession.Output]) {
+        perform(outputs)
+        let step = setupFlow?.step
+        if setupStep != step { setupStep = step }
+        if let draft = setupFlow?.draft, draft != setupDraft { setupDraft = draft }
     }
 
     // MARK: Simulation controls
@@ -341,7 +487,7 @@ final class DemoModel: ObservableObject {
     /// Handles what the person said (or typed as simulated voice) on the listening screen.
     func handleSpokenText(_ text: String) {
         let heard = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        log.record(.user, heard.isEmpty ? "Heard nothing" : "Heard: \"\(heard)\"")
+        log.record(.user, heard.isEmpty ? "Heard nothing" : "Heard: \"\(redacted(heard))\"")
         switch matcher.match(heard) {
         case .destination(let id):
             let name = building.location(id)?.name ?? id
@@ -355,6 +501,7 @@ final class DemoModel: ObservableObject {
         case .command(.emergency):
             log.record(.user, "Emergency requested by voice")
             page = .home
+            openEmergencyHelp()
         case .command(.whereAmI):
             page = .home
             sayWhereAmI()
@@ -371,7 +518,7 @@ final class DemoModel: ObservableObject {
     /// Voice commands while navigating, from the Mac microphone or simulated voice buttons.
     func handleNavigationVoice(_ text: String) {
         let heard = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        log.record(.user, heard.isEmpty ? "Heard nothing" : "Voice command: \"\(heard)\"")
+        log.record(.user, heard.isEmpty ? "Heard nothing" : "Voice command: \"\(redacted(heard))\"")
         switch matcher.match(heard) {
         case .command(.repeatLast):
             repeatInstruction()
@@ -397,7 +544,7 @@ final class DemoModel: ObservableObject {
         var text = theiaStatus == .lost ? "Your location is not known right now." : "You are near \(place)\(floor)."
         if navState.isNavigating, let instruction = navInstruction {
             if let progress = navProgress, progress.turn == .left || progress.turn == .right, progress.stepsToTurn > 0 {
-                let steps = progress.stepsToTurn == 1 ? "1 step" : "\(progress.stepsToTurn) steps"
+                let steps = navigation.units.phrase(steps: progress.stepsToTurn)
                 text += " Turn \(progress.turn.rawValue) in \(steps)."
             } else {
                 text += " \(instruction)"
@@ -454,16 +601,29 @@ final class DemoModel: ObservableObject {
         } else {
             perform([
                 .log("Emergency handoff: Call for help pressed"),
-                .speak("Opening the phone to call for help."),
+                .speak(FallAlert.handoffText),
             ])
+        }
+        if settings.contact != nil {
+            log.record(.emergency, "Opening Phone with the saved emergency contact (simulated, no call placed)")
+        } else {
+            log.record(.emergency, "Opening Phone with no emergency contact (simulated, no call placed)")
         }
         stopFallTimer()
         emergency = .phone(reason: reason)
     }
 
     func closeEmergency() {
+        // FR-14: only "I'm okay" cancels a fall alert. Going back from Emergency help during the
+        // countdown returns to the alert with the countdown still running.
+        if emergency == .help, case .counting(let remaining) = fallAlert.state {
+            log.record(.user, "Back pressed: returning to the fall alert")
+            emergency = .fallAlert
+            say("The fall alert is still active. Opening the phone in \(remaining) seconds unless you say I'm okay.")
+            return
+        }
         if case .phone = emergency {
-            log.record(.user, "End call (simulated)")
+            log.record(.user, "Close Phone (simulated)")
         } else {
             log.record(.user, "Back pressed")
         }
@@ -508,6 +668,22 @@ final class DemoModel: ObservableObject {
         }
     }
 
+    /// A spoken reply on the fall alert. Only a plain "I'm okay" cancels; anything about help calls for help.
+    func handleFallAlertVoice(_ text: String) {
+        guard emergency == .fallAlert, case .counting = fallAlert.state else { return }
+        let heard = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !heard.isEmpty else { return }
+        log.record(.user, "Fall alert voice: \"\(redacted(heard))\"")
+        switch DestinationMatcher.fallAlertReply(heard) {
+        case .okay:
+            imOkay()
+        case .callForHelp:
+            callForHelp()
+        case .unclear:
+            say("Say I'm okay, or call for help. Opening the phone in \(fallSecondsLeft) seconds.")
+        }
+    }
+
     func imOkay() {
         log.record(.user, "I'm okay pressed")
         perform(fallAlert.imOkay())
@@ -532,12 +708,25 @@ final class DemoModel: ObservableObject {
             case .speak(let text):
                 speaker.speak(text)
                 lastSpoken = text
-                log.record(.speech, "Theia says: \(text)")
+                lastSpokenAt = Date()
+                log.record(.speech, "Theia says: \(redacted(text))")
             case .log(let text):
-                log.record(.navigation, text)
+                log.record(.navigation, redacted(text))
             }
         }
         refreshNavigation()
+    }
+
+    /// The presenter's event log never shows the emergency contact's name or number (data minimization,
+    /// NFR-10), even when Theia speaks the name aloud.
+    private func redacted(_ text: String) -> String {
+        var result = text
+        for contact in [settings.contact, setupFlow?.draft.contact].compactMap({ $0 }) {
+            for value in [contact.name, contact.phone] where !value.isEmpty {
+                result = result.replacingOccurrences(of: value, with: "[emergency contact]")
+            }
+        }
+        return result
     }
 
     /// Assigns only changed values, so unchanged state does not redraw the screens.

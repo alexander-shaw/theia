@@ -171,6 +171,24 @@ final class FloorsAndReroutingTests: XCTestCase {
         XCTAssertEqual(model.navState, .arrived(destinationID: "room303"), "spoken: \(speaker.spoken)")
     }
 
+    /// Scenario 4 (Laura): a wrong turn on the way from Room 302 to Room 102 on the other floor.
+    func testScenario4WrongTurnFromRoom302RecalculatesAndReachesRoom102() throws {
+        let speaker = RecordingSpeaker()
+        let model = try liveModel(speaker: speaker)
+        model.simulator.reset(to: "room302")
+        model.startNavigation(to: "room102")
+        XCTAssertEqual(model.lastSpoken, "Walk 5 steps through the door. Then turn right.")
+        // Out of Room 302 through its door to the corridor, where the route turns right (west, to the elevator).
+        for _ in 0..<5 { model.simulator.move(.south) }
+        // Wrong turn: east instead of west, until Theia notices.
+        for _ in 0..<8 where !speaker.spoken.contains("Off route. Recalculating.") { model.simulator.move(.east) }
+        XCTAssertTrue(speaker.spoken.contains("Off route. Recalculating."), "spoken: \(speaker.spoken)")
+        XCTAssertEqual(model.navState, .navigating(destinationID: "room102"))
+        followRoute(model)
+        XCTAssertEqual(model.navState, .arrived(destinationID: "room102"), "spoken: \(speaker.spoken)")
+        XCTAssertEqual(model.building.floor(at: model.simulator.position)?.name, "Floor 1")
+    }
+
     func testWalkingIntoTheWrongRoomRecalculatesFromInsideIt() throws {
         let speaker = RecordingSpeaker()
         let model = try liveModel(speaker: speaker)

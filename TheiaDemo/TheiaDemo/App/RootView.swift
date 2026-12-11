@@ -168,6 +168,10 @@ struct TheiaAppView: View {
     private var screen: some View {
         if let emergency = model.emergency {
             emergencyScreen(emergency)
+        } else if model.showsDisclaimer {
+            DisclaimerView()
+        } else if let step = model.setupStep {
+            SetupView(step: step)
         } else {
             navigationScreen
         }

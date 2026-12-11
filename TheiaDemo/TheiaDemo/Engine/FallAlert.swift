@@ -16,6 +16,9 @@ final class FallAlert {
 
     private(set) var state: State = .idle
 
+    /// Theia only opens the Phone app; it never places or connects a call (WRS 2.2.8).
+    static let handoffText = "Opening the phone. You complete the call."
+
     private var isCounting: Bool {
         if case .counting = state { return true }
         return false
@@ -26,7 +29,7 @@ final class FallAlert {
         state = .counting(remaining: Self.duration)
         return [
             .log("Fall detected (simulated)"),
-            .speak("Fall detected. Are you okay? I will call for help in \(Self.duration) seconds unless you say I'm okay."),
+            .speak("Fall detected. Are you okay? I will open the phone in \(Self.duration) seconds unless you say I'm okay."),
         ]
     }
 
@@ -39,7 +42,7 @@ final class FallAlert {
         }
         state = .counting(remaining: next)
         if next == Self.warningSeconds {
-            return [.speak("Calling for help in \(Self.warningSeconds) seconds.")]
+            return [.speak("Opening the phone in \(Self.warningSeconds) seconds.")]
         }
         return []
     }
@@ -61,6 +64,6 @@ final class FallAlert {
 
     private func escalate(_ reason: String) -> [NavigationSession.Output] {
         state = .escalated(reason: reason)
-        return [.log("Emergency handoff: \(reason)"), .speak("Opening the phone to call for help.")]
+        return [.log("Emergency handoff: \(reason)"), .speak(Self.handoffText)]
     }
 }

@@ -22,7 +22,7 @@ final class FallAlertTests: XCTestCase {
         var last: [NavigationSession.Output] = []
         for _ in 0..<20 { last = alert.tick() }
         XCTAssertEqual(alert.state, .counting(remaining: 10))
-        XCTAssertEqual(last, [.speak("Calling for help in 10 seconds.")])
+        XCTAssertEqual(last, [.speak("Opening the phone in 10 seconds.")])
     }
 
     func testEscalatesAfterThirtySeconds() {
@@ -31,7 +31,7 @@ final class FallAlertTests: XCTestCase {
         var last: [NavigationSession.Output] = []
         for _ in 0..<30 { last = alert.tick() }
         XCTAssertEqual(alert.state, .escalated(reason: "No response in 30 seconds"))
-        XCTAssertTrue(last.contains(.speak("Opening the phone to call for help.")))
+        XCTAssertTrue(last.contains(.speak("Opening the phone. You complete the call.")))
         XCTAssertEqual(alert.tick(), [])
     }
 

@@ -76,7 +76,10 @@ struct TheiaScreen: View {
                     AudioStatusCard(audio: audio)
                     helpBar
                     // NFR-08: always tell people this is a prototype with simulated capabilities.
-                    Label("Prototype: location, obstacles, falls and calls are simulated.", systemImage: "info.circle")
+                    Label(
+                        "Prototype, not a medical device. Location, obstacles, falls and calls are simulated.",
+                        systemImage: "info.circle"
+                    )
                         .font(.footnote)
                 }
                 .padding(.horizontal, 18)
