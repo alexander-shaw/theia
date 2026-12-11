@@ -72,6 +72,8 @@ final class NavigationSession {
     /// Progress advances to the smallest of the last this-many route positions, so a noisy fix cannot jump ahead.
     var fineSmoothing = 1
     private var recentIndices: [Int] = []
+    /// Recent distinct fine positions, used to tell which way the person is walking.
+    private var recentCells: [GridPoint] = []
 
     init(building: Building) {
         self.building = building
@@ -92,6 +94,10 @@ final class NavigationSession {
               let route,
               let instruction = currentInstruction,
               let start = route.points.first else { return [] }
+        if recentCells.last != cell {
+            recentCells.append(cell)
+            if recentCells.count > 6 { recentCells.removeFirst() }
+        }
 
         // Nearest route position; index -1 is the start, ties go to the further cell.
         var bestIndex = -1
@@ -116,9 +122,16 @@ final class NavigationSession {
             guard offRouteCount >= Self.offRouteUpdates else { return [] }
             offRouteCount = 0
             plannedText = nil
+            let heading = walkingHeading()
             let replanned = plan(from: cell, destinationID: destinationID, isReplan: true)
+            // The new route usually starts back the way the person came: say which way to face first.
+            let facing = turnText(from: heading)
+            let guided = replanned.map { output -> Output in
+                if case .speak(let text) = output, let facing { return .speak("\(facing) \(text)") }
+                return output
+            }
             return [.log("Off route at (\(cell.x), \(cell.y)): recalculating"), .speak("Off route. Recalculating.")]
-                + replanned
+                + guided
         }
         offRouteCount = 0
 
@@ -288,11 +301,34 @@ final class NavigationSession {
     // MARK: Private
 
     private func clearRoute() {
+        recentCells = []
         route = nil
         currentInstruction = nil
         activeObstacle = nil
         plannedText = nil
         resetProgress()
+    }
+
+    /// The grid direction the person has been walking, from recent fine positions; nil when unclear.
+    private func walkingHeading() -> GridPoint? {
+        guard let last = recentCells.last, let first = recentCells.first, first != last else { return nil }
+        let dx = last.x - first.x
+        let dy = last.y - first.y
+        if abs(dx) > abs(dy) { return GridPoint(x: dx > 0 ? 1 : -1, y: 0) }
+        if abs(dy) > abs(dx) { return GridPoint(x: 0, y: dy > 0 ? 1 : -1) }
+        return nil
+    }
+
+    /// "Turn around." or "Turn left." when the current route starts in another direction than the person walks.
+    private func turnText(from heading: GridPoint?) -> String? {
+        guard let heading, let route, let start = route.points.first, let next = route.cells.first,
+              next.manhattan(to: start) == 1 else { return nil }
+        let direction = GridPoint(x: next.x - start.x, y: next.y - start.y)
+        if direction == heading { return nil }
+        if direction == GridPoint(x: -heading.x, y: -heading.y) { return "Turn around." }
+        // On the grid y grows southward, so the right of north (0, -1) is east (1, 0).
+        if direction == GridPoint(x: -heading.y, y: heading.x) { return "Turn right." }
+        return "Turn left."
     }
 
     private func resetProgress() {
