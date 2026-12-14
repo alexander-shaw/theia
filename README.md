@@ -29,6 +29,26 @@ The Phase II deliverables are in [`docs/deliverables/phase-2`](docs/deliverables
 | [`Presentation.mp4`](docs/deliverables/phase-1/Presentation.mp4) | Presentation recording |
 | [`AI-Usage.pdf`](docs/deliverables/phase-1/AI-Usage.pdf) | GenAI usage and verification report |
 
+## Phase II
+
+Phase II turns the Phase I requirements into a working prototype and the documents that describe it.
+
+| Part | What it is |
+|------|------------|
+| Prototype | [`TheiaDemo`](TheiaDemo/README.md), a native SwiftUI iOS app. The left side of the screen is what the user's phone shows; the right side is a presenter simulation that plays the building, the beacons and the person walking. |
+| Documents | The Final Project Plan, WRS, Process Specification (IDEF0), Vision and Scope, slides and AI usage report, listed under [Documents](#phase-ii) above. |
+| Open work | [`Checklist.md`](docs/deliverables/phase-2/remaining/Checklist.md) lists what is left, and [`WRS-Changes.md`](docs/deliverables/phase-2/remaining/WRS-Changes.md) lists the WRS changes the prototype needs. |
+| Course references | Templates, examples, the live demo script and the demo announcement are in [`docs/references`](docs/references). |
+
+**What is real and what is simulated.** The positioning, routing, rerouting, turn guidance, voice commands, fall-alert logic, Settings and disclaimer are real app code. The beacon signals, the walking, the fall trigger and the Phone app are simulated. [`ASSUMPTIONS.md`](TheiaDemo/ASSUMPTIONS.md) has the full list.
+
+**Run it.**
+1. Open [`TheiaDemo.xcodeproj`](TheiaDemo/TheiaDemo.xcodeproj) in Xcode.
+2. Choose the **TheiaDemo** scheme and an **iPad Pro 13-inch** simulator, and rotate it to landscape (Cmd+Left Arrow).
+3. Run the app. Press **Cmd+U** to run the unit tests.
+
+The [Demo Scenarios](#demo-scenarios) section below describes what to try, and the [demo script](docs/references/Script-Demo.md) has the step-by-step walkthrough.
+
 ## Team
 
 - **Team Name:** `{Placeholder}`
