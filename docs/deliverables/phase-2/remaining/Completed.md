@@ -1,6 +1,6 @@
 # Theia — Completed Phase II Work
 
-Everything that has been finished. What is still open is in [Remaining-Work.md](Remaining-Work.md).
+Everything that has been finished. Completed work was moved here from [Remaining-Work.md](Remaining-Work.md), which now has no open items.
 
 **Last updated:** December 13, 2026, after reviewing the WRS (version 1.2.0), Project Plan, Process Specification, Vision and Scope, slides and AI Usage Report on `main`
 
@@ -18,7 +18,7 @@ The live demo determined the prototype portion of the grade. Scenario 4 is **Rec
 
 - [x] Prepare a brief reminder of the four AS-IS/TO-BE scenario pairs, incorporating instructor feedback.
 - [x] Demonstrate a running prototype addressing at least some aspects of each scenario; use distinct functionalities and users.
-- [x] Explain what is implemented, simulated or not supported in one sentence per scenario. The sentences are in the demo script (`docs/references/Script-Demo.md`); the assumptions are in `TheiaDemo/ASSUMPTIONS.md`.
+- [x] Explain what is implemented, simulated or not supported in one sentence per scenario. The sentences are in the demo walkthroughs in `TheiaDemo/README.md`; the assumptions are in `TheiaDemo/ASSUMPTIONS.md`.
 - [x] Update the demo script (`TheiaDemo/README.md`, one walkthrough per scenario, each ending with what is implemented and simulated).
 - [x] Rehearse all four scenarios in the simulator within the 20-minute meeting.
 - [x] Seth reviews PR #25 and merges it into `main` (merged December 11, 12:09 AM).
