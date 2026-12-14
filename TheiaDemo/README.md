@@ -121,7 +121,7 @@ Requirement IDs are those defined in the Phase II WRS (sections 3.3.2 and 3.3.3)
 | NFR-07 iPhone / iOS model | iPhone app, VoiceOver support | Build on CI |
 | NFR-08 simulated features labelled | SIMULATED badge, footer on every screen, disclaimer | DisclaimerTests, visual check |
 
-**Not yet in the WRS.** The prototype also implements the following, which the WRS needs requirement IDs for (see `docs/deliverables/phase-2/remaining/WRS-Changes.md`). The WRS currently cites FR-16, FR-17, NFR-09 and NFR-10 in its scenarios without defining them.
+**Not yet in the WRS.** The prototype also implements the following, which the WRS needs requirement IDs for (see `docs/deliverables/phase-2/remaining/Remaining-Work.md`, section 8). The WRS currently cites FR-16, FR-17, NFR-09 and NFR-10 in its scenarios without defining them.
 
 | Feature | Where in the demo | Automated check |
 |---|---|---|

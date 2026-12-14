@@ -11,17 +11,17 @@ The Phase II deliverables are in [`docs/deliverables/phase-2`](docs/deliverables
 | File | Description |
 |------|-------------|
 | [`Final-Project-Plan.pdf`](docs/deliverables/phase-2/Final-Project-Plan.pdf) | Final project plan |
-| [`Process Specification.pdf`](docs/deliverables/phase-2/Process%20Specification.pdf) | Team requirements engineering process |
+| [`Process-Specification.pdf`](docs/deliverables/phase-2/Process-Specification.pdf) | Team requirements engineering process |
 | [`Vision-and-Scope.docx.pdf`](docs/deliverables/phase-2/Vision-and-Scope.docx.pdf) | Product vision and initial release scope |
 | [`Process-Specification-IDEF0.drawio`](docs/deliverables/phase-2/Process-Specification-IDEF0.drawio) | Editable A-0 context and A0 decomposition diagrams |
-| [`WRS.pdf`](docs/deliverables/phase-2/WRS.pdf) | WRS document |
+| [`WRS.docx`](docs/deliverables/phase-2/WRS.docx) | WRS document |
 | [`Slides.pdf`](docs/deliverables/phase-2/Slides.pdf) | AS-IS/TO-BE scenario slides |
 | [`AI-Usage.pdf`](docs/deliverables/phase-2/AI-Usage.pdf) | GenAI usage and verification report |
 | [`TheiaDemo`](TheiaDemo/README.md) | Functional prototype (SwiftUI app for the iOS Simulator) |
 | [`ASSUMPTIONS.md`](TheiaDemo/ASSUMPTIONS.md) | What the prototype implements and what it simulates |
 | [`Script-Demo.md`](docs/references/Script-Demo.md) | Live demo script and reference notes |
-| [`Checklist.md`](docs/deliverables/phase-2/remaining/Checklist.md) | Remaining Phase II work |
-| [`WRS-Changes.md`](docs/deliverables/phase-2/remaining/WRS-Changes.md) | WRS changes the prototype needs |
+| [`Completed.md`](docs/deliverables/phase-2/remaining/Completed.md) | Finished Phase II work |
+| [`Remaining-Work.md`](docs/deliverables/phase-2/remaining/Remaining-Work.md) | Open Phase II work, including the WRS changes needed (section 8 has the drafted text) |
 
 ### Phase I
 
